@@ -1,0 +1,61 @@
+# OS / editors
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+*.log
+
+# Node
+node_modules/
+frontend/dist/
+npm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Generated / runtime artifacts
+data/kb.json
+data/cache/
+data/chroma/
+data/auth.sqlite3
+
+# Local model weights (large binaries - download separately, see README)
+models/*.gguf
+
+# Python
+.venv/
+backend/.venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+
+# Private configuration
+.env
+backend/.env
+
+# AI models
+models/
+
+# Local database and cache
+data/auth.sqlite3
+data/cache/
+
+# Git
+.git/
+!data/kb.json
+
+# Temporary screenshots and browser profiles
+.tmp-*/
+.tmp-*.png

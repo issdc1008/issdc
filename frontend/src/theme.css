@@ -1,0 +1,496 @@
+/* ==========================================================================
+   ISSDC website — light theme
+   --------------------------------------------------------------------------
+   The whole site is authored with dark utilities (text-white, bg-navy-900,
+   border-white/…). Rather than rewriting all 50 components, the light theme
+   overrides those utilities here, scoped to .app-shell so the floating chat
+   widget (rendered as a sibling) keeps its familiar dark look.
+
+   Two pockets intentionally stay dark in both themes: the official branding
+   strip and the official footer. They carry data-theme="dark" and are restored
+   by the "dark pockets" rules at the bottom of this file.
+   ========================================================================== */
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="light"] body {
+  color: #000000;
+  background-color: #eaf1f8;
+  background-image:
+    radial-gradient(ellipse 70% 40% at 50% -8%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #eef4fa 0%, #e6eef7 100%);
+}
+
+:root[data-theme="light"] ::selection {
+  background: rgba(22, 132, 199, 0.22);
+  color: #0b1a2b;
+}
+
+:root[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(11, 26, 43, 0.22);
+  background-clip: content-box;
+}
+
+:root[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(11, 26, 43, 0.36);
+  background-clip: content-box;
+}
+
+:root[data-theme="light"] :focus-visible {
+  outline-color: rgba(17, 107, 165, 0.8);
+}
+
+.app-shell[data-theme="light"] {
+  color: #000000;
+  background: transparent;
+}
+
+/* ---------------------------------------------------------------- text ---- */
+
+.app-shell[data-theme="light"] :is(
+  .text-white,
+  [class~="text-white/80"],
+  [class~="text-white/90"],
+  .text-slate-100,
+  .text-slate-200,
+  [class~="text-slate-200/90"],
+  .text-slate-300,
+  [class~="text-slate-300/75"],
+  [class~="text-slate-300/80"],
+  [class~="text-slate-300/85"],
+  .text-navy-800,
+  [class~="text-navy-800/50"],
+  [class~="text-navy-800/60"],
+  [class~="text-navy-800/70"],
+  [class~="text-navy-800/75"],
+  .text-navy-900
+) {
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] :is(
+  .text-slate-400,
+  .text-slate-500,
+  .text-slate-600
+) {
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] :is(
+  .text-sci-100,
+  .text-sci-200,
+  [class~="text-sci-200/70"],
+  .text-sci-300,
+  .text-sci-600
+) {
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] :is(
+  .text-teal-100,
+  .text-teal-200,
+  .text-teal-300,
+  [class~="text-teal-300/70"],
+  .text-teal-400,
+  .text-aurora-300,
+  .text-aurora-400
+) {
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] :is(
+  .text-saffron-200,
+  .text-saffron-300,
+  .text-saffron-400
+) {
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .text-space-950 {
+  color: #000000;
+}
+
+/* Status-pill and official-home accent text also reads as plain black on the
+   light background so body copy stays consistently legible. */
+.app-shell[data-theme="light"] :is(
+  .text-emerald-200,
+  .text-emerald-300,
+  .text-amber-50,
+  .text-amber-100,
+  [class~="text-amber-100/70"],
+  [class~="text-amber-100/90"],
+  .text-amber-200,
+  [class~="text-amber-200/80"],
+  .text-amber-300,
+  [class~="text-amber-300/70"],
+  [class~="text-amber-300/80"],
+  .text-rose-100,
+  [class~="text-rose-100/80"],
+  .text-rose-200,
+  [class~="text-rose-200/60"],
+  .text-rose-300,
+  [class~="text-rose-300/80"],
+  .text-orange-100,
+  .text-orange-300,
+  .text-yellow-300,
+  [class~="text-[#FFC0CB]"],
+  [class~="text-[#ffc6d9]"],
+  [class~="text-[#4fd1d9]"],
+  [class~="text-[#37d67a]"],
+  [class~="text-[#74efa9]"],
+  [class~="text-[#1a8a3c]"],
+  [class~="text-[#0b63b8]"],
+  [class~="text-[#6c757d]"],
+  [class~="text-[#212529]"]
+) { color: #000000; }
+
+/* ------------------------------------------------------------ surfaces ---- */
+
+/* Solid dark chrome (nav bar, sidebar, dialogs, cards). */
+.app-shell[data-theme="light"] :is(
+  .bg-navy-800,
+  .bg-navy-900,
+  .bg-space-800,
+  [class~="bg-space-800/90"],
+  [class~="bg-[#050e1a]"],
+  [class~="bg-[#0a1624]"],
+  [class~="bg-[#23282d]"],
+  [class~="bg-[#343a40]/95"]
+) {
+  background-color: #ffffff;
+}
+
+/* Dark section bands and translucent panels. */
+.app-shell[data-theme="light"] :is(
+  .bg-navy-900\/60,
+  [class~="bg-navy-950/40"],
+  [class~="bg-navy-950/50"],
+  [class~="bg-space-950/50"],
+  [class~="bg-space-950/60"],
+  [class~="bg-space-950/70"],
+  [class~="bg-space-900/60"],
+  [class~="bg-space-900/80"],
+  [class~="bg-space-900/85"],
+  [class~="bg-[#030a13]/45"],
+  [class~="bg-[#030a13]/50"],
+  [class~="bg-[#030a13]/55"],
+  [class~="bg-[#030a13]/60"],
+  [class~="bg-[#050e1a]/90"]
+) {
+  background-color: #f4f8fc;
+}
+
+/* White-on-dark overlays become subtle ink-on-light tints. */
+.app-shell[data-theme="light"] :is(
+  .bg-white\/5,
+  .bg-white\/10,
+  .bg-white\/15,
+  .bg-white\/20,
+  [class~="bg-white/[0.015]"],
+  [class~="bg-white/[0.02]"],
+  [class~="bg-white/[0.025]"],
+  [class~="bg-white/[0.03]"],
+  [class~="bg-white/[0.04]"],
+  [class~="bg-white/[0.05]"],
+  [class~="bg-white/[0.06]"],
+  [class~="bg-white/[0.07]"],
+  [class~="bg-white/[0.08]"],
+  [class~="bg-white/[0.09]"],
+  [class~="bg-white/[0.12]"]
+) {
+  background-color: rgba(11, 26, 43, 0.045);
+}
+
+/* A dark tinted CTA panel on the GYAAN page. */
+.app-shell[data-theme="light"] [class~="via-navy-900/90"] {
+  background-image: linear-gradient(135deg, rgba(18, 166, 166, 0.1), #eef5fb, #ffffff);
+}
+
+/* -------------------------------------------------------------- borders --- */
+
+.app-shell[data-theme="light"] :is(
+  .border-white,
+  .border-white\/10,
+  .border-white\/12,
+  .border-white\/15,
+  .border-white\/20,
+  [class~="border-white/[0.02]"],
+  [class~="border-white/[0.03]"],
+  [class~="border-white/[0.04]"],
+  [class~="border-white/[0.05]"],
+  [class~="border-white/[0.06]"],
+  [class~="border-white/[0.07]"],
+  [class~="border-white/[0.08]"],
+  [class~="border-white/[0.09]"],
+  [class~="border-white/[0.12]"]
+) {
+  border-color: rgba(11, 26, 43, 0.13);
+}
+
+.app-shell[data-theme="light"] :is(
+  [class~="divide-white/[0.06]"],
+  [class~="divide-white/10"]
+) {
+  border-color: rgba(11, 26, 43, 0.1);
+}
+
+.app-shell[data-theme="light"] .border-space-950 {
+  border-color: #dbe5ef;
+}
+
+.app-shell[data-theme="light"] [class~="ring-white/10"] {
+  --tw-ring-color: rgba(11, 26, 43, 0.12);
+}
+
+/* ------------------------------------------------- design-system classes -- */
+
+.app-shell[data-theme="light"] :is(.glass, .glass-strong) {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(11, 26, 43, 0.12);
+  box-shadow: 0 20px 50px -28px rgba(7, 27, 51, 0.28);
+}
+
+.app-shell[data-theme="light"] .hairline {
+  border-color: rgba(11, 26, 43, 0.12);
+}
+
+.app-shell[data-theme="light"] .starfield::before,
+.app-shell[data-theme="light"] .starfield::after {
+  opacity: 0.2;
+}
+
+.app-shell[data-theme="light"] .grid-fade,
+.app-shell[data-theme="light"] .site-grid {
+  background-image:
+    linear-gradient(rgba(11, 26, 43, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(11, 26, 43, 0.05) 1px, transparent 1px);
+}
+
+.app-shell[data-theme="light"] .site-panel {
+  background-color: #ffffff;
+  border-color: rgba(11, 26, 43, 0.11);
+  box-shadow: 0 18px 45px -26px rgba(7, 27, 51, 0.25);
+}
+
+.app-shell[data-theme="light"] .site-panel-soft {
+  background-color: rgba(255, 255, 255, 0.72);
+  border-color: rgba(11, 26, 43, 0.09);
+}
+
+.app-shell[data-theme="light"] .site-heading {
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .site-copy,
+.app-shell[data-theme="light"] .site-prose {
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .site-prose h2,
+.app-shell[data-theme="light"] .site-prose h3,
+.app-shell[data-theme="light"] .site-prose strong {
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .site-link,
+.app-shell[data-theme="light"] .site-link-arrow {
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .site-link:hover,
+.app-shell[data-theme="light"] .site-link-arrow:hover,
+.app-shell[data-theme="light"] .site-prose a:hover {
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .site-chip {
+  border-color: rgba(11, 26, 43, 0.13);
+  background-color: rgba(11, 26, 43, 0.04);
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .site-chip-teal {
+  border-color: rgba(12, 133, 135, 0.28);
+  background-color: rgba(12, 133, 135, 0.08);
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .site-chip-blue {
+  border-color: rgba(17, 107, 165, 0.28);
+  background-color: rgba(17, 107, 165, 0.08);
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .site-input-dark {
+  border-color: rgba(11, 26, 43, 0.16);
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .site-input-dark::placeholder {
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .site-input-dark:focus {
+  background-color: #ffffff;
+}
+
+.app-shell[data-theme="light"] .site-label {
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .btn-ghost {
+  border-color: rgba(11, 26, 43, 0.16);
+  background-color: rgba(255, 255, 255, 0.7);
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .btn-ghost:hover {
+  border-color: rgba(11, 26, 43, 0.28);
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .card-hover:hover {
+  border-color: rgba(17, 107, 165, 0.4);
+  box-shadow: 0 18px 40px -22px rgba(17, 107, 165, 0.35);
+}
+
+.app-shell[data-theme="light"] .metric-track {
+  background-color: rgba(11, 26, 43, 0.09);
+}
+
+.app-shell[data-theme="light"] .timeline-line {
+  background: linear-gradient(180deg, rgba(22, 132, 199, 0.55), rgba(18, 166, 166, 0.2), transparent);
+}
+
+.app-shell[data-theme="light"] .portal-nav-link {
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .portal-nav-link:hover {
+  background-color: rgba(11, 26, 43, 0.05);
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .portal-nav-link[data-active="true"] {
+  background-color: rgba(22, 132, 199, 0.1);
+  color: #000000;
+  box-shadow: inset 0 0 0 1px rgba(17, 107, 165, 0.25);
+}
+
+.app-shell[data-theme="light"] .text-shadow-hero {
+  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.8);
+}
+
+.app-shell[data-theme="light"] .bg-radial-fade {
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.5), transparent 70%);
+}
+
+.app-shell[data-theme="light"] .border-white-12 {
+  border-color: rgba(11, 26, 43, 0.12);
+}
+
+/* The moving Earth stays decorative: fade it down and wash it with a soft
+   light colour so the black body copy always has a clean background. The
+   opacity transition in index.css makes the switch between themes a fade. */
+.app-shell[data-theme="light"] .earth-backdrop {
+  opacity: 0.2;
+  filter: saturate(0.65) brightness(1.15);
+}
+
+.app-shell[data-theme="light"] .earth-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(233, 243, 252, 0.65) 100%
+  );
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------- exceptions - */
+
+/* Keep white text on elements whose background deliberately stays dark in
+   both themes (coloured buttons, black image strips, image captions). */
+.app-shell[data-theme="light"] :is(
+  .bg-sci-500,
+  .bg-sci-600,
+  .bg-teal-400,
+  .bg-teal-500,
+  .bg-saffron-400,
+  .bg-saffron-500,
+  .bg-aurora-400,
+  [class~="bg-[#138496]"],
+  [class~="bg-[#17a2b8]"],
+  [class~="bg-[#0e7286]"]
+):is(.text-white, [class~="text-white/80"], [class~="text-white/90"]),
+.app-shell[data-theme="light"] :is(
+  .bg-sci-500,
+  .bg-sci-600,
+  .bg-teal-400,
+  .bg-teal-500,
+  .bg-saffron-400,
+  .bg-saffron-500,
+  .bg-aurora-400,
+  [class~="bg-[#138496]"],
+  [class~="bg-[#17a2b8]"],
+  [class~="bg-[#0e7286]"]
+) :is(.text-white, [class~="text-white/80"], [class~="text-white/90"]),
+.app-shell[data-theme="light"] :is(
+  .bg-black,
+  [class~="bg-black/25"],
+  [class~="bg-black/60"]
+) :is(.text-white, [class~="text-white/80"], [class~="text-white/90"]),
+.app-shell[data-theme="light"] :is(
+  .bg-sci-500,
+  .bg-sci-600,
+  .bg-teal-400,
+  .bg-teal-500,
+  .bg-saffron-400,
+  .bg-saffron-500,
+  [class~="bg-[#138496]"],
+  [class~="bg-[#17a2b8]"],
+  [class~="bg-[#0e7286]"]
+):is([class~="hover:text-white"]):hover,
+.app-shell[data-theme="light"] .bg-black:is([class~="hover:text-white"]):hover {
+  color: #ffffff;
+}
+
+.app-shell[data-theme="light"] .on-image,
+.app-shell[data-theme="light"] .on-image * {
+  color: #e8f1f8 !important;
+}
+
+/* Official branding strip and footer are kept dark for institutional feel. */
+.app-shell[data-theme="light"] [data-theme="dark"] :is(
+  .text-white,
+  [class~="text-white/80"],
+  [class~="text-white/90"],
+  .text-slate-200,
+  [class~="text-slate-200/90"],
+  .text-slate-300,
+  [class~="text-slate-300/80"],
+  [class~="text-slate-400"]
+) {
+  color: #e2e8f0;
+}
+
+.app-shell[data-theme="light"] [data-theme="dark"] [class~="hover:text-white"] {
+  color: #ffffff;
+}
+
+/* Theme toggle adapts to the header it sits in. */
+.app-shell[data-theme="light"] .theme-toggle {
+  border-color: rgba(11, 26, 43, 0.16);
+  color: #000000;
+}
+
+.app-shell[data-theme="light"] .theme-toggle:hover {
+  background-color: rgba(11, 26, 43, 0.07);
+  color: #000000;
+}

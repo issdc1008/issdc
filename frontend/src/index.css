@@ -1,0 +1,590 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --chat-bg: #060c18;
+  --chat-panel: rgba(9, 18, 32, 0.92);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Font-size preference (A+/A/A− and Accessibility Tools). CSS zoom scales
+     both rem- and px-based typography, so every part of the portal responds
+     to the controls. The default matches the largest A+ step requested for
+     the site. */
+  #root {
+    zoom: var(--site-font-zoom, 1.2);
+  }
+
+  body {
+    @apply font-site text-slate-200 antialiased;
+    background-color: #000;
+    /* Official ISSDC starfield: twinkling.png over stars.png. */
+    background-image: url("/issdc/images/twinkling.png"), url("/issdc/images/stars.png");
+    background-repeat: repeat, repeat;
+    background-attachment: fixed, fixed;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  ::selection {
+    background: rgba(255, 138, 61, 0.35);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(79, 209, 197, 0.8);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.18);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.32);
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  .glass {
+    background: linear-gradient(160deg, rgba(15, 28, 48, 0.72), rgba(6, 12, 24, 0.82));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+  }
+
+  .glass-strong {
+    background: linear-gradient(165deg, rgba(12, 24, 42, 0.96), rgba(5, 10, 20, 0.98));
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+  }
+
+  .hairline {
+    border-color: rgba(148, 163, 184, 0.12);
+  }
+
+  .starfield {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .starfield::before,
+  .starfield::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-repeat: repeat;
+    z-index: -1;
+  }
+
+  .starfield::before {
+    background-image:
+      radial-gradient(1px 1px at 12% 22%, rgba(255, 255, 255, 0.75), transparent),
+      radial-gradient(1.5px 1.5px at 74% 14%, rgba(255, 255, 255, 0.55), transparent),
+      radial-gradient(1px 1px at 38% 64%, rgba(255, 255, 255, 0.5), transparent),
+      radial-gradient(1.5px 1.5px at 88% 58%, rgba(126, 240, 226, 0.5), transparent),
+      radial-gradient(1px 1px at 52% 88%, rgba(255, 255, 255, 0.4), transparent),
+      radial-gradient(1px 1px at 22% 78%, rgba(255, 255, 255, 0.4), transparent),
+      radial-gradient(1.5px 1.5px at 6% 48%, rgba(255, 255, 255, 0.35), transparent),
+      radial-gradient(1px 1px at 64% 38%, rgba(255, 255, 255, 0.3), transparent);
+    background-size: 620px 620px;
+    opacity: 0.7;
+  }
+
+  .starfield::after {
+    background-image:
+      radial-gradient(1px 1px at 30% 10%, rgba(255, 180, 120, 0.6), transparent),
+      radial-gradient(1px 1px at 82% 82%, rgba(255, 255, 255, 0.5), transparent),
+      radial-gradient(1.5px 1.5px at 46% 34%, rgba(126, 240, 226, 0.4), transparent);
+    background-size: 420px 420px;
+    animation: twinkle 7s ease-in-out infinite;
+    opacity: 0.6;
+  }
+
+  .grid-fade {
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, black, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, black, transparent 75%);
+  }
+
+  .chat-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .orbital-ring {
+    border: 1px solid rgba(126, 240, 226, 0.22);
+    border-radius: 999px;
+  }
+
+  /* ---------- Markdown ---------- */
+  .md {
+    @apply text-[13.5px] leading-relaxed text-slate-200;
+    overflow-wrap: anywhere;
+  }
+  .md > * + * {
+    margin-top: 0.6em;
+  }
+  .md p {
+    margin: 0;
+  }
+  .md strong {
+    @apply font-semibold text-white;
+  }
+  .md em {
+    @apply text-slate-300;
+  }
+  .md a {
+    @apply font-medium text-aurora-300 underline decoration-aurora-400/40 underline-offset-2 transition-colors hover:text-aurora-400 hover:decoration-aurora-400;
+  }
+  .md ul,
+  .md ol {
+    @apply space-y-1.5 pl-5;
+  }
+  .md ul {
+    list-style: disc;
+  }
+  .md ol {
+    list-style: decimal;
+  }
+  .md li::marker {
+    color: rgba(255, 138, 61, 0.85);
+  }
+  .md li > p {
+    margin: 0;
+  }
+  .md h1,
+  .md h2,
+  .md h3,
+  .md h4 {
+    @apply font-display font-semibold text-white;
+    line-height: 1.25;
+  }
+  .md h1 {
+    @apply text-base;
+  }
+  .md h2 {
+    @apply text-[15px];
+  }
+  .md h3 {
+    @apply text-sm;
+  }
+  .md code {
+    @apply rounded bg-white/10 px-1.5 py-0.5 font-mono text-[12px] text-aurora-300;
+  }
+  .md pre {
+    @apply overflow-x-auto rounded-xl border border-white/10 bg-black/40 p-3;
+  }
+  .md pre code {
+    @apply bg-transparent p-0 text-[12px];
+  }
+  .md blockquote {
+    @apply border-l-2 border-saffron-500/60 pl-3 text-slate-300;
+  }
+  .md hr {
+    @apply border-white/10;
+  }
+  .md table {
+    @apply w-full border-collapse text-[12.5px];
+  }
+  .md th,
+  .md td {
+    @apply border border-white/10 px-2 py-1.5 text-left align-top;
+  }
+  .md th {
+    @apply bg-white/5 font-semibold text-white;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   ISSDC website design system
+   The chatbot styles above are intentionally left untouched.
+   ========================================================================== */
+
+@layer components {
+  .site-container {
+    @apply mx-auto w-full max-w-8xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .site-panel {
+    @apply rounded-2xl border border-white/10 bg-navy-900/[0.85] shadow-panel backdrop-blur-md;
+  }
+
+  .site-panel-soft {
+    @apply rounded-2xl border border-white/[0.08] bg-navy-900/[0.55] backdrop-blur-sm;
+  }
+
+  .site-paper {
+    @apply rounded-2xl border border-navy-900/10 bg-mist text-ink shadow-panel-light;
+  }
+
+  .site-eyebrow {
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.24em] text-sci-300;
+  }
+
+  .site-heading {
+    @apply font-site font-semibold tracking-[-0.02em] text-white;
+  }
+
+  .site-copy {
+    @apply text-[13.5px] leading-relaxed text-slate-300/80 sm:text-[14.5px];
+  }
+
+  .site-link {
+    @apply inline-flex items-center gap-1.5 font-medium text-sci-300 underline-offset-4 transition-colors hover:text-teal-300 hover:underline;
+  }
+
+  .site-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-300;
+  }
+
+  .site-chip-teal {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-teal-400/25 bg-teal-400/10 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-teal-200;
+  }
+
+  .site-chip-blue {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-sci-400/25 bg-sci-400/10 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-sci-200;
+  }
+
+  .site-link-arrow {
+    @apply inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-sci-300 transition-colors hover:text-teal-300;
+  }
+
+  .site-grid {
+    background-image:
+      linear-gradient(rgba(124, 196, 236, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124, 196, 236, 0.055) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 78% 70% at 50% 0%, black, transparent 76%);
+    -webkit-mask-image: radial-gradient(ellipse 78% 70% at 50% 0%, black, transparent 76%);
+  }
+
+  .site-input-dark {
+    @apply w-full rounded-xl border border-white/[0.12] bg-white/[0.05] px-3.5 py-2.5 text-[13px] text-white placeholder:text-slate-500 transition-colors focus:border-sci-400/60 focus:bg-white/[0.07] focus:outline-none focus:ring-2 focus:ring-sci-400/20;
+  }
+
+  .site-input-light {
+    @apply w-full rounded-xl border border-navy-900/15 bg-white px-3.5 py-2.5 text-[13px] text-ink placeholder:text-slate-400 transition-colors focus:border-sci-500 focus:outline-none focus:ring-2 focus:ring-sci-500/20;
+  }
+
+  .site-label {
+    @apply mb-1.5 block text-[11.5px] font-semibold text-slate-300;
+  }
+
+  .site-label-light {
+    @apply mb-1.5 block text-[11.5px] font-semibold text-navy-800;
+  }
+
+  .site-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply site-btn bg-sci-500 text-white shadow-[0_12px_30px_-12px_rgba(22,132,199,0.85)] hover:bg-sci-400 hover:shadow-[0_16px_36px_-12px_rgba(22,132,199,0.9)];
+  }
+
+  .btn-teal {
+    @apply site-btn bg-teal-500 text-white shadow-[0_12px_30px_-12px_rgba(18,166,166,0.8)] hover:bg-teal-400;
+  }
+
+  .btn-ghost {
+    @apply site-btn border border-white/[0.12] bg-white/[0.04] text-slate-200 hover:border-white/25 hover:bg-white/[0.08] hover:text-white;
+  }
+
+  .btn-light {
+    @apply site-btn bg-white text-navy-900 shadow-sm hover:bg-sci-50;
+  }
+
+  .btn-outline-light {
+    @apply site-btn border border-navy-900/15 bg-transparent text-navy-900 hover:border-navy-900/30 hover:bg-navy-900/[0.04];
+  }
+
+  .card-hover {
+    @apply transition-all duration-300 hover:-translate-y-0.5 hover:border-sci-400/30 hover:shadow-blueglow;
+  }
+
+  .site-prose {
+    @apply text-[13.5px] leading-relaxed text-slate-300/80;
+  }
+  .site-prose > * + * {
+    @apply mt-3;
+  }
+  .site-prose h2 {
+    @apply mt-7 font-site text-xl font-semibold text-white;
+  }
+  .site-prose h3 {
+    @apply mt-6 font-site text-[16px] font-semibold text-white;
+  }
+  .site-prose ul {
+    @apply list-disc space-y-1.5 pl-5 marker:text-teal-300;
+  }
+  .site-prose ol {
+    @apply list-decimal space-y-1.5 pl-5 marker:text-sci-300;
+  }
+  .site-prose a {
+    @apply text-sci-300 underline decoration-sci-400/40 underline-offset-2 hover:text-teal-300;
+  }
+  .site-prose strong {
+    @apply font-semibold text-white;
+  }
+
+  .accordion-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 280ms ease;
+  }
+  .accordion-panel[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+  .accordion-inner {
+    overflow: hidden;
+  }
+
+  .timeline-line {
+    background: linear-gradient(180deg, rgba(22, 132, 199, 0.65), rgba(18, 166, 166, 0.18), transparent);
+  }
+
+  .metric-track {
+    @apply h-1.5 overflow-hidden rounded-full bg-white/10;
+  }
+  .metric-fill {
+    @apply h-full rounded-full bg-gradient-to-r from-sci-500 to-teal-400;
+  }
+
+  .portal-nav-link {
+    @apply flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12.5px] font-medium text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-white;
+  }
+  .portal-nav-link[data-active="true"] {
+    @apply bg-sci-500/[0.15] text-white ring-1 ring-inset ring-sci-400/25;
+  }
+
+  .status-dot {
+    @apply inline-block h-1.5 w-1.5 rounded-full;
+  }
+}
+
+@layer utilities {
+  .text-shadow-hero {
+    text-shadow: 0 2px 28px rgba(0, 0, 0, 0.55);
+  }
+  .bg-radial-fade {
+    background: radial-gradient(ellipse at center, rgba(7, 27, 51, 0.3), transparent 70%);
+  }
+  .border-white-12 {
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  .no-tap-highlight {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Accessibility tools (mirrors the ISRO/ISSDC accessibility widget)
+   Applied as classes on <html> by src/components/AccessibilityTools.tsx.
+   ------------------------------------------------------------------------- */
+
+/* A filter on the document root does not create a containing block for
+   fixed-position descendants, so the chat and accessibility widgets stay put. */
+html.a11y-contrast {
+  filter: contrast(1.25) saturate(1.1) brightness(1.05);
+}
+
+html.a11y-cursor,
+html.a11y-cursor * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M7 3 L31 27 L19 28 L24 36 L18 38 L14 29 L7 36 Z' fill='%23fff' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")
+      6 4,
+    auto !important;
+}
+
+/* Keep the familiar pointer shape on controls while still enlarging it. */
+html.a11y-cursor a,
+html.a11y-cursor button,
+html.a11y-cursor summary,
+html.a11y-cursor [role="button"] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M7 3 L29 25 L20 26 L25 35 L19 37 L15 28 L7 34 Z' fill='%23fff' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")
+      6 4,
+    pointer !important;
+}
+
+html.a11y-highlight-links a {
+  outline: 2px solid #ffd54f !important;
+  outline-offset: 2px !important;
+  background-color: rgba(255, 213, 79, 0.14) !important;
+  border-radius: 3px;
+  text-decoration: underline !important;
+}
+
+html.a11y-text-spacing body :where(p, li, a, span, button, input, textarea, label, td, th, dd, dt, h1, h2, h3, h4, h5, h6) {
+  letter-spacing: 0.06em !important;
+  word-spacing: 0.18em !important;
+}
+
+html.a11y-friendly-font body,
+html.a11y-friendly-font body * {
+  font-family: "OpenDyslexic", "Comic Sans MS", "Trebuchet MS", Verdana, sans-serif !important;
+}
+
+html.a11y-line-height :where(p, li, dd, dt, label, blockquote, h1, h2, h3, h4, h5, h6) {
+  line-height: 1.9 !important;
+}
+
+html.a11y-text-align :where(p, li, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) {
+  text-align: left !important;
+}
+
+html.a11y-no-videos video,
+html.a11y-no-videos iframe {
+  display: none !important;
+}
+
+/* This site has no <video> elements, so also freeze decorative CSS motion
+   (twinkling stars, etc.) to give the tool a visible effect. Carousel and
+   globe animations are paused in their components. */
+html.a11y-no-videos *,
+html.a11y-no-videos *::before,
+html.a11y-no-videos *::after {
+  animation-play-state: paused !important;
+}
+
+/* Decorative Earth scene on the home page. The supplied still frame keeps the
+   Moon and stars; the planet itself is re-rendered from an equirectangular
+   texture so it can turn in three dimensions. */
+.earth-backdrop {
+  position: absolute;
+  top: 20rem;
+  right: -10rem;
+  z-index: 0;
+  width: min(64vw, 780px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.42;
+  filter: saturate(0.95);
+  /* Theme changes ease the decorative globe in and out instead of snapping. */
+  transition: opacity 450ms ease, filter 450ms ease;
+}
+
+.earth-scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.earth-globe {
+  position: absolute;
+  left: 6.4%;
+  top: 6.4%;
+  width: 87.2%;
+  height: 87.2%;
+  overflow: hidden;
+  border-radius: 50%;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 97.5%, transparent 100%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 97.5%, transparent 100%);
+}
+
+.earth-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.earth-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 31% 27%, rgba(255, 255, 255, 0.18), transparent 38%),
+    radial-gradient(circle at 70% 48%, rgba(0, 0, 0, 0.94) 22%, rgba(0, 0, 0, 0.55) 52%, transparent 74%),
+    linear-gradient(105deg, rgba(0, 0, 0, 0.02), transparent 26%, rgba(0, 0, 0, 0.28) 68%, rgba(0, 0, 0, 0.82));
+  box-shadow:
+    inset -44px -18px 100px rgba(0, 0, 0, 0.82),
+    inset 20px 18px 55px rgba(125, 211, 252, 0.12);
+}
+
+.earth-atmosphere {
+  position: absolute;
+  left: 6.4%;
+  top: 6.4%;
+  width: 87.2%;
+  height: 87.2%;
+  border-radius: 50%;
+  border: 1px solid rgba(125, 211, 252, 0.2);
+  box-shadow:
+    0 0 70px rgba(56, 189, 248, 0.2),
+    inset 0 0 55px rgba(56, 189, 248, 0.14);
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .earth-backdrop {
+    top: 16rem;
+    right: -28vw;
+    width: 100vw;
+    opacity: 0.26;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .earth-backdrop {
+    opacity: 0.34;
+    transition: none;
+  }
+}
