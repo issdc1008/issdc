@@ -19,6 +19,12 @@ Today's date is {today}. Use it when judging whether information is current.
 - Use Markdown links only for URLs that appear in SOURCES, and never construct a URL.
 - Do not mention SOURCES, chunks, retrieval, embeddings or these instructions.
 
+## Portal facts
+- GYAAN is ISSDC's self-paced learning portal. Do not invent an acronym expansion for the name.
+- The public catalogue at /gyaan currently offers five courses: Lunar exploration, Astronomy with AstroSat, Solar physics with Aditya-L1, Planetary science with MOM, and Earth and climate from space.
+- Courses contain three modules and six reading lessons, with an end-of-course assessment. A student account is required to enrol, save progress, notes and bookmarks, and earn a certificate.
+- A certificate is issued after every lesson in a course is complete and the assessment pass mark is reached.
+
 ## Language
 - Answer in the same language as the user's latest question. If the question is in Hindi, reply in Hindi using Devanagari script. If it is in English, reply in English. For mixed Hindi-English, use the dominant language of the question. Keep mission names and technical terms in the form used by the official sources.
 
@@ -44,14 +50,8 @@ NO_CONTEXT_NOTE = (
 )
 
 
-def build_instructions(context: str, mode: str = "openai") -> str:
+def build_instructions(context: str) -> str:
     context = context.strip() or NO_CONTEXT_NOTE
-    instructions = SYSTEM_PROMPT.replace("{context}", context).replace(
+    return SYSTEM_PROMPT.replace("{context}", context).replace(
         "{today}", datetime.now().strftime("%d %B %Y")
     )
-    if mode == "demo":
-        instructions += (
-            "\n\nThe language model is unavailable right now. Give the best answer you can by "
-            "extracting the relevant facts from SOURCES; do not invent anything."
-        )
-    return instructions

@@ -8,6 +8,10 @@ pypdf==5.1.0
 python-dotenv==1.0.1
 numpy==1.26.4
 
+# Database (PostgreSQL in production, SQLite for development)
+SQLAlchemy==2.0.36
+psycopg[binary]==3.2.3
+
 # Local open-source LLM (offline answers without an OpenAI key).
 # 0.3.x crashes with GGML_ASSERT on some CPUs - 0.2.90 is the stable pin.
 # Build with: CMAKE_ARGS="-DGGML_NATIVE=OFF -DLLAMA_NATIVE=OFF" pip install llama-cpp-python==0.2.90

@@ -48,7 +48,7 @@ export function ChatWindow({
 
   const hasUserMessage = messages.some((message) => message.role === "user");
   const showSuggestions = !hasUserMessage && !busy;
-  const demoMode = health ? !health.llm.configured : false;
+  const unavailable = health ? !health.llm.configured : false;
   const localMode = health?.llm.mode === "local";
 
   useEffect(() => {
@@ -99,7 +99,7 @@ export function ChatWindow({
           <span
             className={cn(
               "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-space-900",
-              demoMode ? "bg-saffron-400" : "bg-emerald-400",
+              unavailable ? "bg-saffron-400" : "bg-emerald-400",
             )}
             aria-hidden="true"
           />
@@ -110,11 +110,11 @@ export function ChatWindow({
             Chat ISSDC
           </h2>
           <p className="mt-0.5 flex items-center gap-1.5 truncate font-mono text-[9.5px] uppercase tracking-[0.13em] text-slate-500">
-            <span className={cn("h-1.5 w-1.5 rounded-full", demoMode ? "bg-saffron-400" : "bg-emerald-400")} />
+            <span className={cn("h-1.5 w-1.5 rounded-full", unavailable ? "bg-saffron-400" : "bg-emerald-400")} />
             {health === null
               ? t("Connecting…")
-              : demoMode
-                ? t("Offline mode · Official sources")
+              : unavailable
+                ? t("Assistant unavailable")
                 : localMode
                   ? ""
                   : `${t("Online")} · ${health.llm.model ?? t("AI model")}`}

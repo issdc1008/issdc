@@ -1,8 +1,8 @@
 """Server-side accounts and sessions for the ISSDC portal.
 
-Uses only the Python standard library: SQLite for persistence, PBKDF2-HMAC for
-password hashing and opaque random tokens for sessions. No credentials are sent
-to or stored in the browser beyond HttpOnly/CSRF cookies.
+Passwords are hashed with PBKDF2-HMAC-SHA256.  Sessions are opaque random
+tokens stored as SHA-256 hashes in the database and sent to the browser as
+HttpOnly cookies.
 """
 
 from __future__ import annotations
@@ -12,14 +12,15 @@ import hashlib
 import hmac
 import os
 import secrets
-import sqlite3
-import time
-from pathlib import Path
-from typing import Optional
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+from typing import Iterator, Optional
+
+from sqlalchemy import select, update
 
 from . import config
+from .db import AuthSession, SessionLocal, User, init_db as create_schema, utcnow
 
-DB_PATH = Path(os.getenv("ISSDC_AUTH_DB", str(config.DATA_DIR / "auth.sqlite3")))
 PBKDF2_ITERATIONS = 260_000
 SESSION_TTL_SECONDS = 8 * 60 * 60
 COOKIE_NAME = "issdc_session"
@@ -28,86 +29,56 @@ CSRF_COOKIE_NAME = "issdc_csrf"
 VALID_ROLES = {"student", "author", "scientist", "admin"}
 PUBLIC_ROLES = {"student", "author", "scientist"}
 
-# Seed accounts. Passwords can be overridden through environment variables so
-# a deployment does not have to ship the demo values.
-SEED_USERS = [
-    (
-        "student@gmail.com",
-        os.getenv("ISSDC_STUDENT_PASSWORD", "student@123"),
-        "Student",
-        "student",
-    ),
-    (
-        "author@gmail.com",
-        os.getenv("ISSDC_AUTHOR_PASSWORD", "author@123"),
-        "Author",
-        "author",
-    ),
-    (
-        "scientist@gmail.com",
-        os.getenv("ISSDC_SCIENTIST_PASSWORD", "scientist@123"),
-        "Scientist",
-        "scientist",
-    ),
-    (
-        "admin@gmail.com",
-        os.getenv("ISSDC_ADMIN_PASSWORD", "admin@123"),
-        "Administrator",
-        "admin",
-    ),
-]
 
-
-def _connect() -> sqlite3.Connection:
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+@contextmanager
+def _session() -> Iterator:
+    db = SessionLocal()
+    try:
+        yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
 
 
 def init_db() -> None:
-    with _connect() as conn:
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS users (
-                id TEXT PRIMARY KEY,
-                email TEXT NOT NULL UNIQUE COLLATE NOCASE,
-                password_hash TEXT NOT NULL,
-                name TEXT NOT NULL,
-                role TEXT NOT NULL,
-                is_active INTEGER NOT NULL DEFAULT 1,
-                created_at REAL NOT NULL
-            )
-            """
+    create_schema()
+    with _session() as db:
+        db.execute(
+            AuthSession.__table__.delete().where(AuthSession.expires_at <= utcnow())
         )
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS sessions (
-                token_hash TEXT PRIMARY KEY,
-                user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-                csrf_token TEXT NOT NULL,
-                expires_at REAL NOT NULL,
-                created_at REAL NOT NULL
+    _create_configured_admin()
+
+
+def _create_configured_admin() -> None:
+    """Create the first administrator from environment variables.
+
+    There is deliberately no default administrator password.  Set
+    ``ISSDC_ADMIN_EMAIL`` and ``ISSDC_ADMIN_PASSWORD`` once during deployment,
+    then remove the password from the environment if you prefer.
+    """
+    email = os.getenv("ISSDC_ADMIN_EMAIL", "").strip().lower()
+    password = os.getenv("ISSDC_ADMIN_PASSWORD", "")
+    name = os.getenv("ISSDC_ADMIN_NAME", "Portal Administrator").strip()
+    if not email or len(password) < 12:
+        return
+    with _session() as db:
+        existing = db.scalar(select(User).where(User.email == email))
+        if existing:
+            return
+        db.add(
+            User(
+                id=secrets.token_hex(12),
+                email=email,
+                password_hash=hash_password(password),
+                name=name or "Portal Administrator",
+                role="admin",
+                affiliation=os.getenv("ISSDC_ORGANISATION", "").strip() or None,
             )
-            """
         )
-        for email, password, name, role in SEED_USERS:
-            exists = conn.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone()
-            if not exists:
-                conn.execute(
-                    "INSERT INTO users (id, email, password_hash, name, role, created_at) "
-                    "VALUES (?, ?, ?, ?, ?, ?)",
-                    (
-                        secrets.token_hex(12),
-                        email.lower(),
-                        hash_password(password),
-                        name,
-                        role,
-                        time.time(),
-                    ),
-                )
-        conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (time.time(),))
+        print(f"[auth] created administrator account for {email}")
 
 
 def hash_password(password: str) -> str:
@@ -136,83 +107,132 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 
+def public_user(user: User) -> dict:
+    return {
+        "id": user.id,
+        "email": user.email,
+        "name": user.name,
+        "role": user.role,
+        "affiliation": user.affiliation,
+    }
+
+
 def authenticate(email: str, password: str) -> Optional[dict]:
-    with _connect() as conn:
-        row = conn.execute("SELECT * FROM users WHERE email = ?", (email.strip().lower(),)).fetchone()
-    if not row or not row["is_active"] or not verify_password(password, row["password_hash"]):
-        return None
-    return public_user(row)
+    with _session() as db:
+        user = db.scalar(select(User).where(User.email == email.strip().lower()))
+        if not user or not user.is_active or not verify_password(password, user.password_hash):
+            return None
+        return public_user(user)
 
 
-def public_user(row: sqlite3.Row) -> dict:
-    return {"id": row["id"], "email": row["email"], "name": row["name"], "role": row["role"]}
-
-
-def create_user(email: str, password: str, name: str, role: str) -> Optional[dict]:
+def create_user(
+    email: str,
+    password: str,
+    name: str,
+    role: str,
+    affiliation: Optional[str] = None,
+) -> Optional[dict]:
     if role not in PUBLIC_ROLES or len(password) < 8:
         return None
-    with _connect() as conn:
-        try:
-            conn.execute(
-                "INSERT INTO users (id, email, password_hash, name, role, created_at) "
-                "VALUES (?, ?, ?, ?, ?, ?)",
-                (
-                    secrets.token_hex(12),
-                    email.strip().lower(),
-                    hash_password(password),
-                    name.strip(),
-                    role,
-                    time.time(),
-                ),
-            )
-        except sqlite3.IntegrityError:
+    email = email.strip().lower()
+    name = name.strip()
+    if not email or not name:
+        return None
+    with _session() as db:
+        if db.scalar(select(User).where(User.email == email)):
             return None
-        row = conn.execute("SELECT * FROM users WHERE email = ?", (email.strip().lower(),)).fetchone()
-        return public_user(row) if row else None
+        user = User(
+            id=secrets.token_hex(12),
+            email=email,
+            password_hash=hash_password(password),
+            name=name,
+            role=role,
+            affiliation=(affiliation or "").strip() or None,
+        )
+        db.add(user)
+        db.flush()
+        return public_user(user)
+
+
+def get_user(user_id: str) -> Optional[dict]:
+    with _session() as db:
+        user = db.get(User, user_id)
+        return public_user(user) if user and user.is_active else None
+
+
+def list_users() -> list[dict]:
+    with _session() as db:
+        users = db.scalars(select(User).order_by(User.created_at.desc())).all()
+        return [
+            {
+                **public_user(user),
+                "is_active": user.is_active,
+                "created_at": user.created_at.isoformat() if user.created_at else None,
+            }
+            for user in users
+        ]
+
+
+def set_user_active(user_id: str, active: bool) -> bool:
+    with _session() as db:
+        user = db.get(User, user_id)
+        if not user:
+            return False
+        user.is_active = active
+        return True
 
 
 def create_session(user_id: str) -> tuple[str, str]:
     token = secrets.token_urlsafe(32)
     csrf = secrets.token_urlsafe(24)
-    with _connect() as conn:
-        conn.execute(
-            "INSERT INTO sessions (token_hash, user_id, csrf_token, expires_at, created_at) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (
-                hashlib.sha256(token.encode("utf-8")).hexdigest(),
-                user_id,
-                csrf,
-                time.time() + SESSION_TTL_SECONDS,
-                time.time(),
-            ),
+    expires = datetime.now(timezone.utc) + timedelta(seconds=SESSION_TTL_SECONDS)
+    with _session() as db:
+        db.add(
+            AuthSession(
+                token_hash=hashlib.sha256(token.encode("utf-8")).hexdigest(),
+                user_id=user_id,
+                csrf_token=csrf,
+                expires_at=expires,
+            )
         )
     return token, csrf
 
 
+def _is_expired(value: datetime) -> bool:
+    if value is None:
+        return True
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value <= datetime.now(timezone.utc)
+
+
 def session_csrf(token: str) -> Optional[str]:
-    with _connect() as conn:
-        row = conn.execute(
-            "SELECT csrf_token, expires_at FROM sessions WHERE token_hash = ?",
-            (hashlib.sha256(token.encode("utf-8")).hexdigest(),),
-        ).fetchone()
-    if not row or row["expires_at"] <= time.time():
-        return None
-    return row["csrf_token"]
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    with _session() as db:
+        row = db.get(AuthSession, token_hash)
+        if not row or _is_expired(row.expires_at):
+            return None
+        return row.csrf_token
 
 
 def user_for_session(token: str) -> Optional[dict]:
-    with _connect() as conn:
-        row = conn.execute(
-            "SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id "
-            "WHERE s.token_hash = ? AND s.expires_at > ? AND u.is_active = 1",
-            (hashlib.sha256(token.encode("utf-8")).hexdigest(), time.time()),
-        ).fetchone()
-    return public_user(row) if row else None
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    with _session() as db:
+        row = db.get(AuthSession, token_hash)
+        if not row or _is_expired(row.expires_at):
+            return None
+        user = db.get(User, row.user_id)
+        if not user or not user.is_active:
+            return None
+        return public_user(user)
 
 
 def delete_session(token: str) -> None:
-    with _connect() as conn:
-        conn.execute(
-            "DELETE FROM sessions WHERE token_hash = ?",
-            (hashlib.sha256(token.encode("utf-8")).hexdigest(),),
-        )
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    with _session() as db:
+        db.execute(AuthSession.__table__.delete().where(AuthSession.token_hash == token_hash))
+
+
+def delete_user_sessions(user_id: str) -> None:
+    with _session() as db:
+        db.execute(AuthSession.__table__.delete().where(AuthSession.user_id == user_id))

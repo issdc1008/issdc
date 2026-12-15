@@ -16,6 +16,7 @@ import {
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CONTACT, FAQS, OFFICIAL } from "../data/site";
+import { api } from "../lib/http";
 import { isEmail } from "../lib/site";
 import { Accordion, InlineNotice, PageHero, Reveal, SectionHeading, StatusPill } from "../components/site/ui";
 
@@ -31,13 +32,15 @@ export function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", subject: SUBJECTS[0], message: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState("");
 
   const update = (key: keyof typeof form, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: "" }));
   };
 
-  const submit = (event: React.FormEvent) => {
+  const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     const next: Record<string, string> = {};
     if (!form.name.trim()) next.name = "Please add your name.";
@@ -45,7 +48,24 @@ export function ContactPage() {
     if (form.message.trim().length < 20) next.message = "Please add at least 20 characters so the message has context.";
     setErrors(next);
     if (Object.keys(next).length > 0) return;
-    setSent(true);
+    setBusy(true);
+    setFormError("");
+    try {
+      await api("/api/contact", {
+        method: "POST",
+        body: {
+          name: form.name.trim(),
+          email: form.email.trim(),
+          subject: form.subject,
+          message: form.message.trim(),
+        },
+      });
+      setSent(true);
+    } catch (requestError) {
+      setFormError(requestError instanceof Error ? requestError.message : "The message could not be sent. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -103,8 +123,8 @@ export function ContactPage() {
           <div>
             <SectionHeading
               eyebrow="Send a message"
-              title="A frontend-only contact demonstration"
-              description="This form validates locally and shows a confirmation. It does not send email or store data on a server."
+              title="Send us a message"
+              description="Messages are stored with the ISSDC portal so the right team can follow up. For official correspondence, use the contact page on issdc.gov.in."
             />
 
             {sent ? (
@@ -112,10 +132,10 @@ export function ContactPage() {
                 <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-teal-400/25 bg-teal-400/10 text-teal-300">
                   <CheckCircle2 className="h-6 w-6" />
                 </span>
-                <p className="mt-3 font-site text-[18px] font-semibold text-white">Message validated locally</p>
+                <p className="mt-3 font-site text-[18px] font-semibold text-white">Message received</p>
                 <p className="mx-auto mt-1.5 max-w-md text-[11.5px] leading-relaxed text-slate-400">
-                  Thank you, {form.name.split(" ")[0] || "there"}. In a real deployment, this message would be routed to
-                  the appropriate ISSDC team. For now, nothing has been transmitted.
+                  Thank you, {form.name.split(" ")[0] || "there"}. Your message has been recorded and will be reviewed by
+                  the appropriate ISSDC team.
                 </p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
                   <a
@@ -218,12 +238,18 @@ export function ContactPage() {
                   </div>
                 </div>
 
+                {formError && (
+                  <p className="rounded-xl border border-rose-400/20 bg-rose-400/[0.08] px-3 py-2 text-[10.5px] text-rose-200">
+                    {formError}
+                  </p>
+                )}
+
                 <div className="flex flex-wrap items-center gap-3 border-t border-white/[0.07] pt-3.5">
-                  <button type="submit" className="btn-teal">
-                    <Send className="h-4 w-4" /> Validate message
+                  <button type="submit" disabled={busy} className="btn-teal disabled:opacity-60">
+                    <Send className="h-4 w-4" /> {busy ? "Sending…" : "Send message"}
                   </button>
                   <span className="flex items-center gap-1.5 text-[9.5px] text-slate-500">
-                    <ShieldCheck className="h-3 w-3 text-teal-300" /> Demo only — no transmission
+                    <ShieldCheck className="h-3 w-3 text-teal-300" /> Stored securely with the portal
                   </span>
                 </div>
               </form>

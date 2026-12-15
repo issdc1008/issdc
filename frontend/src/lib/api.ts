@@ -29,7 +29,7 @@ export function conversationId(): string {
 const MAX_HISTORY = 12;
 
 export type ChatStreamEvent =
-  | { type: "meta"; sources: Source[]; mode: "openai" | "local" | "demo"; model?: string | null; retrieved: number }
+  | { type: "meta"; sources: Source[]; mode: "openai" | "local" | "unavailable"; model?: string | null; retrieved: number }
   | { type: "delta"; text: string }
   | { type: "done"; answer?: string }
   | { type: "error"; detail: string };
@@ -38,7 +38,7 @@ export async function streamChat(
   messages: ChatMessage[],
   onDelta: (text: string) => void,
   signal?: AbortSignal,
-): Promise<{ sources: Source[]; mode: "openai" | "local" | "demo"; model?: string | null; answer?: string }> {
+): Promise<{ sources: Source[]; mode: "openai" | "local" | "unavailable"; model?: string | null; answer?: string }> {
   const response = await fetch(`${API_BASE}/api/chat/stream`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -55,7 +55,7 @@ export async function streamChat(
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
-  let meta: { sources: Source[]; mode: "openai" | "local" | "demo"; model?: string | null } | null = null;
+  let meta: { sources: Source[]; mode: "openai" | "local" | "unavailable"; model?: string | null } | null = null;
   let errorDetail: string | null = null;
   let finalAnswer: string | undefined;
 
@@ -71,7 +71,7 @@ export async function streamChat(
       try {
         const event = JSON.parse(line.slice(5).trim()) as ChatStreamEvent;
         if (event.type === "meta") {
-          meta = { sources: event.sources ?? [], mode: event.mode ?? "demo", model: event.model };
+          meta = { sources: event.sources ?? [], mode: event.mode ?? "unavailable", model: event.model };
         } else if (event.type === "delta") {
           onDelta(event.text);
         } else if (event.type === "done") {
@@ -91,7 +91,7 @@ export async function streamChat(
       try {
         const event = JSON.parse(line.slice(5).trim()) as ChatStreamEvent;
         if (event.type === "meta") {
-          meta = { sources: event.sources ?? [], mode: event.mode ?? "demo", model: event.model };
+          meta = { sources: event.sources ?? [], mode: event.mode ?? "unavailable", model: event.model };
         } else if (event.type === "delta") {
           onDelta(event.text);
         } else if (event.type === "done") {
@@ -108,7 +108,7 @@ export async function streamChat(
   if (errorDetail) {
     throw new Error(errorDetail);
   }
-  return { ...(meta ?? { sources: [], mode: "demo" as const, model: null }), answer: finalAnswer };
+  return { ...(meta ?? { sources: [], mode: "unavailable" as const, model: null }), answer: finalAnswer };
 }
 
 export async function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {

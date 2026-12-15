@@ -12,7 +12,7 @@ import {
   Telescope,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { searchRecords, type SearchGroup, type SearchRecord } from "../../data/search";
 import { useLanguage } from "../../lib/i18n";
@@ -21,7 +21,8 @@ import { cn } from "../../lib/utils";
 const GROUP_ICONS: Record<SearchGroup, typeof Search> = {
   Pages: Globe2,
   Missions: Telescope,
-  Updates: CalendarDays,
+  Learning: BookOpen,
+  News: CalendarDays,
   Documents: FileText,
   Publications: BookOpen,
   Events: CalendarDays,
@@ -38,12 +39,33 @@ const QUICK_LINKS = [
 export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useLanguage();
   const [query, setQuery] = useState("");
+  const [results, setResults] = useState<SearchRecord[]>([]);
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
-  const results = useMemo(() => searchRecords(query, 20), [query]);
+  useEffect(() => {
+    const term = query.trim();
+    if (term.length < 2) {
+      setResults([]);
+      return;
+    }
+    let current = true;
+    const timer = window.setTimeout(() => {
+      searchRecords(term, 20)
+        .then((records) => {
+          if (current) setResults(records);
+        })
+        .catch(() => {
+          if (current) setResults([]);
+        });
+    }, 180);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [query]);
 
   useEffect(() => {
     if (!open) return;
@@ -186,7 +208,7 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
                   </div>
                   <div className="mt-4 flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 text-[11px] text-slate-500">
                     <span className="flex items-center gap-2">
-                      <Search className="h-3.5 w-3.5" /> {t("Search across the concept portal")}
+                      <Search className="h-3.5 w-3.5" /> {t("Search across the portal")}
                     </span>
                     <span className="hidden items-center gap-1 sm:flex">
                       <kbd className="rounded border border-white/10 bg-black/30 px-1.5 py-0.5 font-mono text-[9px]">⌘</kbd>
@@ -262,7 +284,7 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
                 </span>
               </span>
               <span className="flex items-center gap-1">
-                <Database className="h-3 w-3" /> {t("Indexed across the concept portal")}
+                <Database className="h-3 w-3" /> {t("Indexed across the portal")}
               </span>
             </div>
           </motion.div>

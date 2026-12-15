@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Info, ShieldCheck } from "lucide-react";
+import { Link } from "react-router-dom";
 import { cn } from "../../lib/utils";
 import { InlineNotice, StatusPill } from "../site/ui";
 
@@ -31,15 +32,27 @@ export function PortalPageHeader({
   );
 }
 
-export function DemoBanner({ children }: { children?: ReactNode }) {
+export function RecordNotice({
+  message,
+  tone,
+  onDismiss,
+}: {
+  message: string;
+  tone: "success" | "error";
+  onDismiss: () => void;
+}) {
   return (
-    <InlineNotice tone="warning" className="mb-5" icon={<ShieldCheck className="h-4 w-4" />}>
-      {children ?? (
-        <>
-          Illustrative records and workflows: submissions, requests and content changes are sample data. Your sign-in
-          is verified by the server.
-        </>
-      )}
+    <InlineNotice
+      tone={tone === "success" ? "teal" : "warning"}
+      className="mb-4"
+      icon={<ShieldCheck className="h-4 w-4" />}
+    >
+      <span className="flex items-start justify-between gap-3">
+        <span>{message}</span>
+        <button type="button" onClick={onDismiss} className="underline underline-offset-2">
+          Dismiss
+        </button>
+      </span>
     </InlineNotice>
   );
 }
@@ -131,10 +144,11 @@ export function SessionHint({ signedIn, role }: { signedIn: boolean; role: strin
         </span>
       ) : (
         <span>
-          Not signed in — this is a public workspace view.{" "}
-          <a href="#/login" className="text-sci-300 underline underline-offset-2 hover:text-white">
-            Sign in
-          </a>
+          Not signed in —{" "}
+          <Link to="/login" className="text-sci-300 underline underline-offset-2 hover:text-white">
+            sign in
+          </Link>{" "}
+          to open your workspace.
         </span>
       )}
     </div>

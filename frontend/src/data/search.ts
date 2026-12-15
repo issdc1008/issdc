@@ -1,6 +1,12 @@
-import { ANNOUNCEMENTS, DOCUMENTS, EVENTS, MISSIONS, PUBLICATIONS } from "./site";
-
-export type SearchGroup = "Pages" | "Missions" | "Updates" | "Documents" | "Publications" | "Events" | "Portal";
+export type SearchGroup =
+  | "Pages"
+  | "Missions"
+  | "Learning"
+  | "News"
+  | "Events"
+  | "Documents"
+  | "Publications"
+  | "Portal";
 
 export interface SearchRecord {
   id: string;
@@ -44,9 +50,9 @@ const PAGE_RECORDS: SearchRecord[] = [
   {
     id: "page-gyaan",
     title: "GYAAN — Student Learning Portal",
-    description: "Guided learning pathways, mission explainers and classroom resources. Sign in as a student.",
+    description: "Self-paced space-science courses, official readings, saved progress and certificates.",
     group: "Pages",
-    href: "/login?role=student",
+    href: "/gyaan",
   },
   {
     id: "page-vigyaan",
@@ -71,15 +77,15 @@ const PAGE_RECORDS: SearchRecord[] = [
   },
   {
     id: "page-events",
-    title: "Events & Webinars",
-    description: "Sample workshops, webinars and author clinics for the portal concept.",
+    title: "Events & Updates",
+    description: "Official releases, mission notes and archive updates with source links.",
     group: "Pages",
     href: "/events",
   },
   {
     id: "page-documents",
     title: "Document Archive",
-    description: "Search official mission brochures, payload handbooks, data guides and papers.",
+    description: "Search mission brochures, payload handbooks, data guides and papers.",
     group: "Pages",
     href: "/documents",
   },
@@ -97,6 +103,9 @@ const PAGE_RECORDS: SearchRecord[] = [
     group: "Pages",
     href: "/assistant",
   },
+];
+
+const PORTAL_RECORDS: SearchRecord[] = [
   {
     id: "portal-student",
     title: "Student dashboard",
@@ -126,6 +135,13 @@ const PAGE_RECORDS: SearchRecord[] = [
     href: "/portal/admin",
   },
   {
+    id: "portal-learning",
+    title: "My learning",
+    description: "Enrolled GYAAN courses, progress, bookmarks, notes and certificates.",
+    group: "Portal",
+    href: "/portal/learning",
+  },
+  {
     id: "portal-tracking",
     title: "Application tracking",
     description: "Track a GYAAN, VIGYAAN or collaboration application by ID.",
@@ -142,111 +158,125 @@ const PAGE_RECORDS: SearchRecord[] = [
   {
     id: "portal-content",
     title: "Content management",
-    description: "Create, review and publish portal content in a frontend-only CMS demo.",
+    description: "Create, review and publish portal content.",
     group: "Portal",
     href: "/portal/content",
   },
   {
     id: "portal-login",
     title: "Sign in",
-    description: "Demo sign-in for the student, author, scientist and administrator portals.",
+    description: "Sign in to the student, author, scientist and administrator portals.",
     group: "Portal",
     href: "/login",
   },
   {
     id: "portal-register",
     title: "Create an account",
-    description: "Demo registration with role selection and application tracking.",
+    description: "Registration with role selection and application tracking.",
     group: "Portal",
     href: "/register",
   },
 ];
 
-export const SEARCH_INDEX: SearchRecord[] = [
-  ...PAGE_RECORDS,
-  ...MISSIONS.map<SearchRecord>((mission) => ({
-    id: `mission-${mission.slug}`,
-    title: mission.name,
-    description: mission.summary,
-    group: "Missions",
-    href: `/missions/${mission.slug}`,
-    meta: mission.category,
-  })),
-  ...ANNOUNCEMENTS.map<SearchRecord>((item) => ({
-    id: `news-${item.id}`,
-    title: item.title,
-    description: item.summary,
-    group: "Updates",
-    href: item.href,
-    external: item.href.startsWith("http"),
-    meta: item.sample ? "Sample" : item.category,
-  })),
-  ...DOCUMENTS.map<SearchRecord>((doc) => ({
-    id: `doc-${doc.id}`,
-    title: doc.title,
-    description: doc.description,
-    group: "Documents",
-    href: doc.url,
-    external: true,
-    meta: doc.mission,
-  })),
-  ...PUBLICATIONS.map<SearchRecord>((paper) => ({
-    id: `paper-${paper.id}`,
-    title: paper.title,
-    description: paper.summary,
-    group: "Publications",
-    href: paper.url ?? "/vigyaan",
-    external: Boolean(paper.url),
-    meta: [paper.venue, paper.year].filter(Boolean).join(" · "),
-  })),
-  ...EVENTS.map<SearchRecord>((event) => ({
-    id: `event-${event.id}`,
-    title: event.title,
-    description: event.summary,
-    group: "Events",
-    href: "/events",
-    meta: `${event.source} · ${event.category}`,
-  })),
-];
+export const STATIC_RECORDS: SearchRecord[] = [...PAGE_RECORDS, ...PORTAL_RECORDS];
 
 const GROUP_WEIGHT: Record<SearchGroup, number> = {
-  Pages: 4,
-  Missions: 6,
-  Updates: 5,
-  Documents: 5,
-  Publications: 4,
+  Pages: 6,
+  Missions: 5,
+  Learning: 5,
+  News: 4,
   Events: 3,
-  Portal: 3,
+  Documents: 4,
+  Publications: 3,
+  Portal: 5,
 };
 
-export function searchRecords(query: string, limit = 24): SearchRecord[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-  const tokens = q.split(/\s+/).filter(Boolean);
+function score(record: SearchRecord, query: string): number {
+  const title = record.title.toLowerCase();
+  const description = record.description.toLowerCase();
+  const meta = (record.meta ?? "").toLowerCase();
+  let value = 0;
+  if (title === query) value += 100;
+  if (title.startsWith(query)) value += 60;
+  if (title.includes(query)) value += 35;
+  if (description.includes(query)) value += 10;
+  if (meta.includes(query)) value += 6;
+  for (const token of query.split(/\s+/).filter(Boolean)) {
+    if (token.length < 2) continue;
+    if (title.includes(token)) value += 14;
+    if (description.includes(token)) value += 5;
+    if (meta.includes(token)) value += 3;
+  }
+  return value;
+}
 
-  const scored = SEARCH_INDEX.map((record) => {
-    const title = record.title.toLowerCase();
-    const description = record.description.toLowerCase();
-    const meta = (record.meta ?? "").toLowerCase();
-    let score = 0;
+export function searchStatic(query: string): SearchRecord[] {
+  const term = query.trim().toLowerCase();
+  if (!term) return [];
+  return STATIC_RECORDS.map((record) => ({ record, value: score(record, term) }))
+    .filter((entry) => entry.value > 0)
+    .sort((a, b) => b.value - a.value || GROUP_WEIGHT[b.record.group] - GROUP_WEIGHT[a.record.group])
+    .map((entry) => entry.record);
+}
 
-    if (title === q) score += 100;
-    if (title.startsWith(q)) score += 50;
-    if (title.includes(q)) score += 30;
-    if (description.includes(q)) score += 8;
-    if (meta.includes(q)) score += 6;
+interface ApiSearchResponse {
+  query: string;
+  total: number;
+  groups: Record<
+    string,
+    { title: string; description: string; href: string; external?: boolean }[]
+  >;
+}
 
-    for (const token of tokens) {
-      if (title.includes(token)) score += 12;
-      if (description.includes(token)) score += 3;
-      if (meta.includes(token)) score += 2;
+const API_GROUPS: Record<string, SearchGroup> = {
+  Missions: "Missions",
+  Learning: "Learning",
+  News: "News",
+  Events: "Events",
+  Documents: "Documents",
+  Publications: "Publications",
+};
+
+export async function searchRecords(query: string, limit = 40): Promise<SearchRecord[]> {
+  const term = query.trim();
+  if (!term) return [];
+
+  const staticMatches = searchStatic(term);
+  let remote: SearchRecord[] = [];
+  try {
+    const response = await fetch(`/api/search?q=${encodeURIComponent(term)}`, {
+      headers: { Accept: "application/json" },
+      credentials: "same-origin",
+    });
+    if (response.ok) {
+      const data = (await response.json()) as ApiSearchResponse;
+      for (const [group, items] of Object.entries(data.groups || {})) {
+        const mapped = API_GROUPS[group];
+        if (!mapped) continue;
+        items.forEach((item, index) => {
+          remote.push({
+            id: `${group.toLowerCase()}-${index}-${item.href}`,
+            title: item.title,
+            description: item.description,
+            group: mapped,
+            href: item.href,
+            external: item.external,
+          });
+        });
+      }
     }
+  } catch {
+    // Return local page matches if the API cannot be reached.
+  }
 
-    score += GROUP_WEIGHT[record.group];
-    return { record, score };
-  })
-    .filter((entry) => entry.score > GROUP_WEIGHT[entry.record.group])
-    .sort((a, b) => b.score - a.score || a.record.title.localeCompare(b.record.title));
-
-  return scored.slice(0, limit).map((entry) => entry.record);
+  const seen = new Set<string>();
+  return [...staticMatches, ...remote]
+    .filter((record) => {
+      const key = `${record.group}:${record.href}:${record.title}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => GROUP_WEIGHT[b.group] - GROUP_WEIGHT[a.group])
+    .slice(0, limit);
 }

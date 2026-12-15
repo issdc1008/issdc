@@ -32,10 +32,10 @@ const ROLES: { id: PortalRole; label: string; icon: typeof GraduationCap }[] = [
 ];
 
 const BENEFITS = [
-  "Preview role-specific dashboards",
-  "Track a sample application or manuscript",
-  "Explore notifications and content tools",
-  "Reset or switch roles at any time",
+  "Role-specific dashboards",
+  "Track applications and manuscripts",
+  "Receive notifications and editorial updates",
+  "Manage your profile and workspace",
 ];
 
 export function RegisterPage() {
@@ -93,7 +93,7 @@ export function RegisterPage() {
         </Link>
         <div className="flex items-center gap-2">
           <ThemeToggle className="h-8 w-8 p-0" />
-          <StatusPill tone="warning">Demo registration</StatusPill>
+          <StatusPill tone="success">Account registration</StatusPill>
         </div>
       </div>
 
@@ -130,8 +130,8 @@ export function RegisterPage() {
           <div className="mt-6 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
             <p className="text-[10.5px] font-semibold text-white">What happens on submit?</p>
             <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
-              A demo session is stored in sessionStorage, then you are redirected to the matching dashboard. Nothing is
-              sent to a server, and closing the browser tab clears the session.
+              Your password is hashed and stored on the server. A secure HttpOnly session cookie is issued, then you are
+              redirected to the matching dashboard.
             </p>
           </div>
         </motion.div>
@@ -143,8 +143,8 @@ export function RegisterPage() {
           className="site-panel overflow-hidden"
         >
           <div className="border-b border-white/[0.08] p-4 sm:p-5">
-            <p className="font-site text-[19px] font-semibold text-white">Register for the concept portal</p>
-            <p className="mt-1 text-[11px] text-slate-500">All fields marked * are required for the demo.</p>
+            <p className="font-site text-[19px] font-semibold text-white">Create your portal account</p>
+            <p className="mt-1 text-[11px] text-slate-500">All fields marked * are required.</p>
           </div>
 
           <form onSubmit={submit} className="space-y-3.5 p-4 sm:p-5" noValidate>
@@ -288,8 +288,7 @@ export function RegisterPage() {
                 aria-invalid={Boolean(errors.terms)}
               />
               <span>
-                I understand this is a concept portal account, not an official ISSDC registration or data-access
-                approval.
+                I understand that account registration does not by itself grant data access or programme approval.
               </span>
             </label>
             {errors.terms && <p className="text-[10px] text-rose-300">{errors.terms}</p>}
@@ -328,7 +327,7 @@ export function RegisterPage() {
           to="/"
           className="inline-flex items-center gap-1.5 text-[10.5px] text-slate-500 hover:text-slate-300"
         >
-          Continue to the public ISSDC concept site <ArrowRight className="h-3 w-3" />
+          Continue to the public ISSDC site <ArrowRight className="h-3 w-3" />
         </Link>
       </div>
     </div>

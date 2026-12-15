@@ -30,7 +30,7 @@ describe("header navigation", () => {
     const menu = screen.getByRole("link", { name: "GYAAN" }).parentElement;
     const links = menu ? within(menu).getAllByRole("link") : [];
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      "/login?role=student",
+      "/gyaan",
       "/login?role=author",
       "/login?role=scientist",
     ]);

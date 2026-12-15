@@ -16,45 +16,27 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+backend/.venv/
 .pytest_cache/
 
 # Env & secrets
 .env
 .env.*
 !.env.example
-
-# Generated / runtime artifacts
-data/kb.json
-data/cache/
-data/chroma/
-data/auth.sqlite3
-
-# Local model weights (large binaries - download separately, see README)
-models/*.gguf
-
-# Python
-.venv/
-backend/.venv/
-__pycache__/
-*.pyc
-
-# Node
-node_modules/
-
-# Private configuration
-.env
 backend/.env
 
-# AI models
-models/
-
-# Local database and cache
-data/auth.sqlite3
+# Generated / runtime artifacts
 data/cache/
+data/chroma/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/*.sqlite3
+data/*.sqlite3-shm
+data/*.sqlite3-wal
 
-# Git
-.git/
-!data/kb.json
+# Local model weights (large binaries; download separately)
+models/*.gguf
 
 # Temporary screenshots and browser profiles
 .tmp-*/

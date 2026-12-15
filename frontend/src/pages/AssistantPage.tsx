@@ -42,7 +42,7 @@ const CAPABILITIES = [
   },
 ];
 
-const SAMPLE_QUESTIONS = [
+const SUGGESTED_QUESTIONS = [
   "What is ISSDC?",
   "How can I access Chandrayaan-1 data?",
   "What is the difference between PRADAN and ISDA?",
@@ -111,7 +111,7 @@ export function AssistantPage() {
                 </p>
               </div>
               <StatusPill tone="teal" className="ml-auto">
-                Live demo
+                Local AI
               </StatusPill>
             </div>
             <div className="p-4">
@@ -215,7 +215,7 @@ export function AssistantPage() {
               description="Questions that name a mission, service or task tend to produce the most useful answers."
             />
             <div className="mt-5 space-y-2">
-              {SAMPLE_QUESTIONS.map((question) => (
+              {SUGGESTED_QUESTIONS.map((question) => (
                 <button
                   key={question}
                   type="button"
@@ -258,11 +258,11 @@ export function AssistantPage() {
 
             <div className="rounded-2xl border border-sci-400/15 bg-sci-500/[0.06] p-5">
               <p className="flex items-center gap-2 text-[12px] font-semibold text-white">
-                <ShieldCheck className="h-4 w-4 text-sci-300" /> The assistant is part of this concept interface
+                <ShieldCheck className="h-4 w-4 text-sci-300" /> The assistant supports this portal
               </p>
               <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-400">
-                It is not an official ISSDC service or an official channel for requests. The rest of the portal is
-                frontend-only mock data; the assistant answers from a separate indexed knowledge base.
+                It is not an official channel for requests or approvals. It answers from an indexed knowledge base of
+                ISSDC and ISRO sources, and its responses link back to the material it used.
               </p>
             </div>
 

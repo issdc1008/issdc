@@ -1,7 +1,8 @@
 import { ArrowRight, ArrowUpRight, CalendarDays, ExternalLink } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { EVENTS, OFFICIAL } from "../data/site";
+import { OFFICIAL } from "../data/site";
+import { useSiteContent } from "../lib/content";
 import { formatDate } from "../lib/site";
 import { EmptyState, InlineNotice, PageHero, Reveal, SegmentedTabs, StatusPill } from "../components/site/ui";
 
@@ -15,13 +16,14 @@ const SOURCES = [
 
 export function EventsPage() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All updates");
+  const { events, loading, error, refresh } = useSiteContent();
 
   const updates = useMemo(
     () =>
-      [...EVENTS]
+      [...events]
         .filter((item) => filter === "All updates" || item.category === filter)
         .sort((a, b) => b.date.localeCompare(a.date)),
-    [filter],
+    [events, filter],
   );
 
   return (
@@ -57,7 +59,7 @@ export function EventsPage() {
               <CalendarDays className="h-3 w-3" /> Official updates
             </span>
             <p className="mt-3 font-site text-[17px] font-semibold text-white">
-              {EVENTS.length} sourced announcements
+              {events.length} sourced announcements
             </p>
             <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
               Dates are the posting dates on issdc.gov.in. Open the source link for current availability and download
@@ -73,7 +75,22 @@ export function EventsPage() {
           <p className="text-[10.5px] text-slate-500">Sorted by official posting date, newest first</p>
         </div>
 
-        {updates.length === 0 ? (
+        {error && (
+          <InlineNotice tone="warning" className="mt-4">
+            {error}{" "}
+            <button type="button" onClick={refresh} className="underline underline-offset-2">
+              Try again
+            </button>
+          </InlineNotice>
+        )}
+
+        {loading ? (
+          <div className="mt-5 space-y-2.5">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="h-24 animate-pulse rounded-2xl border border-white/[0.08] bg-white/[0.03]" />
+            ))}
+          </div>
+        ) : updates.length === 0 ? (
           <div className="mt-6">
             <EmptyState
               icon={<CalendarDays className="h-5 w-5" />}

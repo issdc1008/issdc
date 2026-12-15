@@ -3,8 +3,9 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { RotatingEarth } from "../components/site/RotatingEarth";
-import { HOME_ANNOUNCEMENTS, HOME_SLIDES, HOME_TILES, type HomeTile } from "../data/officialHome";
+import { HOME_SLIDES, HOME_TILES, type HomeTile } from "../data/officialHome";
 import { OFFICIAL } from "../data/site";
+import { useSiteContent } from "../lib/content";
 import { useAccessibility } from "../lib/accessibility";
 import { useLanguage } from "../lib/i18n";
 
@@ -152,6 +153,7 @@ function OfficialMissionTile({ tile }: { tile: HomeTile }) {
 
 function OfficialAnnouncements() {
   const { t } = useLanguage();
+  const { announcements, loading } = useSiteContent();
   return (
     <section className="mx-auto mt-12 w-full max-w-[1140px] px-4 pb-2 sm:px-6">
       <div className="list-group overflow-hidden rounded border border-[#dfe3e6] bg-white text-[#212529] shadow-[0_16px_45px_rgba(0,0,0,0.35)]">
@@ -159,22 +161,27 @@ function OfficialAnnouncements() {
           {t("Announcements / Upcoming Events")}
         </h5>
 
-        {HOME_ANNOUNCEMENTS.map((item) => (
-          <div key={`${item.date}-${item.before.slice(0, 24)}`} className="border-b border-[#e6e9ec] px-4 py-3">
+        {loading && (
+          <div className="border-b border-[#e6e9ec] px-4 py-6 text-center font-site text-[13px] text-[#6c757d]">
+            Loading announcements…
+          </div>
+        )}
+
+        {announcements.slice(0, 8).map((item) => (
+          <div key={item.id} className="border-b border-[#e6e9ec] px-4 py-3">
             <p className="font-site text-[14px] leading-relaxed">
-              {t(item.before)}{" "}
+              {t(item.summary)}{" "}
               <a
                 href={item.href}
                 target={item.href.startsWith("http") ? "_blank" : undefined}
                 rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
                 className="text-[#0b63b8] underline-offset-2 hover:underline"
               >
-                {t(item.linkText)}
-              </a>{" "}
-              {t(item.after)}
+                {t("Read the announcement")}
+              </a>
             </p>
             <p className="mt-1 text-right font-site text-[11.5px] italic text-[#6c757d]">
-              {t("Posted on:")} {item.date}
+              {t("Posted on:")} {new Date(item.date).toLocaleDateString("en-GB").split("/").join("-")}
             </p>
           </div>
         ))}

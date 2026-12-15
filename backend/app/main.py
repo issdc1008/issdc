@@ -16,12 +16,19 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import auth, config
+from .api_lms import router as lms_router
+from .api_lms_portal import router as lms_portal_router
+from .api_portal import router as portal_router
+from .api_public import router as public_router
 from .context import prepare_context
 from .llm import AnswerEngine, LLMError, clean_local_answer, sanitize_citations
 from .rag.retriever import Retriever
 from .rag.store import KnowledgeBase
+from .seed_content import seed_if_empty
+from .seed_lms import seed_lms_if_empty
 
 RATE_LIMIT_PER_MINUTE = 30
 _request_log: Dict[str, Deque[float]] = defaultdict(deque)
@@ -36,6 +43,8 @@ async def lifespan(app: FastAPI):
     app.state.retriever = Retriever(kb)
     app.state.engine = AnswerEngine()
     auth.init_db()
+    seed_if_empty()
+    seed_lms_if_empty()
     status = kb.status()
     print(
         f"[startup] knowledge base: {status['chunks']} chunks / "
@@ -68,7 +77,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=config.ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "X-CSRF-Token"],
 )
 
@@ -95,7 +104,7 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     answer: str
     sources: List[dict]
-    mode: Literal["openai", "local", "demo"]
+    mode: Literal["openai", "local", "unavailable"]
     model: Optional[str] = None
     usage: Optional[dict] = None
     retrieved: int
@@ -115,6 +124,7 @@ class RegisterRequest(BaseModel):
     password: str = Field(..., min_length=8, max_length=200)
     name: str = Field(..., min_length=1, max_length=100)
     role: Literal["student", "author", "scientist"]
+    affiliation: Optional[str] = Field(default=None, max_length=255)
 
 
 class UserOut(BaseModel):
@@ -122,6 +132,7 @@ class UserOut(BaseModel):
     email: str
     name: str
     role: Literal["student", "author", "scientist", "admin"]
+    affiliation: Optional[str] = None
 
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
@@ -229,7 +240,12 @@ async def auth_register(payload: RegisterRequest, request: Request) -> JSONRespo
     if payload.role == "admin":
         raise HTTPException(status_code=403, detail="Administrator accounts cannot be self-registered.")
     user = await run_in_threadpool(
-        auth.create_user, payload.email, payload.password, payload.name, payload.role
+        auth.create_user,
+        payload.email,
+        payload.password,
+        payload.name,
+        payload.role,
+        payload.affiliation,
     )
     if not user:
         raise HTTPException(status_code=409, detail="An account with that email already exists.")
@@ -260,7 +276,7 @@ async def health(request: Request) -> dict:
         "assistant": "Chat ISSDC",
         "knowledge": kb.status(),
         "llm": {
-            "configured": request.app.state.engine.mode != "demo",
+            "configured": request.app.state.engine.mode in {"openai", "local"},
             "mode": request.app.state.engine.mode,
             "model": request.app.state.engine.local_model_name
             if request.app.state.engine.mode == "local"
@@ -402,6 +418,30 @@ async def http_exception_handler(request: Request, exc: HTTPException):
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
 
+app.include_router(public_router)
+app.include_router(lms_router)
+app.include_router(portal_router)
+app.include_router(lms_portal_router)
+
+
+class SPAStaticFiles(StaticFiles):
+    """Serve built assets and fall back to index.html for client-side routes."""
+
+    async def get_response(self, path: str, scope):
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            is_client_route = (
+                exc.status_code == 404
+                and scope.get("method") in ("GET", "HEAD")
+                and not path.startswith("api/")
+                and "." not in path.rsplit("/", 1)[-1]
+            )
+            if not is_client_route:
+                raise
+            return await super().get_response("index.html", scope)
+
+
 # Serve the production frontend when it has been built.
 if config.FRONTEND_DIST.exists():
-    app.mount("/", StaticFiles(directory=str(config.FRONTEND_DIST), html=True), name="frontend")
+    app.mount("/", SPAStaticFiles(directory=str(config.FRONTEND_DIST), html=True), name="frontend")

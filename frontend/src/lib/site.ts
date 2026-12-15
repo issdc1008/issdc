@@ -1,14 +1,5 @@
 import type { PortalRole } from "../data/portal";
 
-export const DEMO_SESSION_KEY = "issdc-demo-session-v1";
-
-export interface DemoSession {
-  name: string;
-  email: string;
-  role: PortalRole;
-  createdAt: string;
-}
-
 export const ROLE_LABELS: Record<PortalRole, string> = {
   student: "Student",
   author: "Author",
@@ -22,38 +13,6 @@ export const ROLE_HOME: Record<PortalRole, string> = {
   scientist: "/portal/scientist",
   admin: "/portal/admin",
 };
-
-export function getDemoSession(): DemoSession | null {
-  try {
-    const raw = sessionStorage.getItem(DEMO_SESSION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as DemoSession;
-    if (!parsed || typeof parsed.name !== "string" || !(parsed.role in ROLE_LABELS)) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-export function setDemoSession(session: Omit<DemoSession, "createdAt">): DemoSession {
-  const full: DemoSession = { ...session, createdAt: new Date().toISOString() };
-  try {
-    sessionStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(full));
-  } catch {
-    /* session storage may be unavailable */
-  }
-  window.dispatchEvent(new CustomEvent("issdc:demo-session"));
-  return full;
-}
-
-export function clearDemoSession(): void {
-  try {
-    sessionStorage.removeItem(DEMO_SESSION_KEY);
-  } catch {
-    /* ignore */
-  }
-  window.dispatchEvent(new CustomEvent("issdc:demo-session"));
-}
 
 export function formatDate(value: string, opts?: Intl.DateTimeFormatOptions): string {
   const date = new Date(value);

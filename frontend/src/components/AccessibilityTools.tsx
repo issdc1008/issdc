@@ -41,10 +41,7 @@ type Tool = {
 
 const panelRequested = () => {
   try {
-    if (new URLSearchParams(window.location.search).get("a11y") === "open") return true;
-    // HashRouter puts query strings after the hash, e.g. #/about?a11y=open.
-    const hashQuery = window.location.hash.split("?")[1] ?? "";
-    return new URLSearchParams(hashQuery).get("a11y") === "open";
+    return new URLSearchParams(window.location.search).get("a11y") === "open";
   } catch {
     return false;
   }

@@ -93,9 +93,9 @@ export function MessageBubble({ message, onRetry }: MessageBubbleProps) {
           {message.mode && message.mode !== "openai" && message.mode !== "local" && !message.error && (
             <span
               className="rounded border border-white/10 bg-white/[0.04] px-1 py-px font-mono text-[8.5px] uppercase tracking-[0.14em] text-slate-500"
-              title={t("No OpenAI key configured — extractive demo answer")}
+              title={t("The local model was unavailable for this response")}
             >
-              {t("Demo")}
+              {t("Unavailable")}
             </span>
           )}
           <button
