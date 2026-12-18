@@ -6,3 +6,5 @@ beautifulsoup4==4.12.3
 pypdf==5.1.0
 python-dotenv==1.0.1
 numpy==1.26.4
+Authlib==1.9.12
+itsdangerous==2.2.0
