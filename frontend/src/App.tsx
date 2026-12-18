@@ -31,6 +31,7 @@ import { ResearchPage } from "./pages/ResearchPage";
 import { SearchPage } from "./pages/SearchPage";
 import { VigyaanPage } from "./pages/VigyaanPage";
 import { AdminDashboard } from "./pages/portal/AdminDashboard";
+import { AdminSubmissionsPage } from "./pages/portal/AdminSubmissionsPage";
 import { ApplicationsPage } from "./pages/portal/ApplicationsPage";
 import { AuthorDashboard } from "./pages/portal/AuthorDashboard";
 import { ContentPage } from "./pages/portal/ContentPage";
@@ -189,6 +190,14 @@ export default function App() {
                 element={
                   <RoleGuard role="admin">
                     <ContentPage />
+                  </RoleGuard>
+                }
+              />
+              <Route
+                path="submissions"
+                element={
+                  <RoleGuard role="admin">
+                    <AdminSubmissionsPage />
                   </RoleGuard>
                 }
               />

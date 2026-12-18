@@ -344,7 +344,7 @@ export function LoginPage() {
               <button type="button" onClick={changeWorkspace} className="inline-flex items-center gap-1 text-slate-500 hover:text-white">
                 <ArrowLeft className="h-3 w-3" /> Change workspace
               </button>
-              <Link to="/register" className="inline-flex items-center gap-1 font-semibold text-sci-300 hover:text-white">
+              <Link to={`/register?role=${role}`} className="inline-flex items-center gap-1 font-semibold text-sci-300 hover:text-white">
                 Create an account <ArrowRight className="h-3 w-3" />
               </Link>
             </div>

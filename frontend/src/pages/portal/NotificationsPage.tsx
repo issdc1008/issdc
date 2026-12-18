@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import type { NotificationKind } from "../../data/portal";
+import type { NotificationKind, PortalRole } from "../../data/portal";
 import { portalApi } from "../../lib/portalApi";
 import { useApiResource, useNotice } from "../../lib/hooks";
 import { formatDateTime } from "../../lib/site";
@@ -29,6 +29,33 @@ const KIND_META: Record<NotificationKind, { icon: typeof Bell; label: string; cl
   publication: { icon: BookOpen, label: "Publication", classes: "border-saffron-400/20 bg-saffron-400/10 text-saffron-300" },
   event: { icon: CalendarDays, label: "Event", classes: "border-white/10 bg-white/[0.04] text-slate-300" },
   system: { icon: Sparkles, label: "System", classes: "border-white/10 bg-white/[0.04] text-slate-300" },
+};
+
+const SOURCES_BY_ROLE: Record<PortalRole, [string, string][]> = {
+  student: [
+    ["My learning", "/portal/learning"],
+    ["Applications", "/portal/applications"],
+    ["GYAAN catalogue", "/gyaan"],
+    ["Events", "/events"],
+  ],
+  author: [
+    ["Author workspace", "/portal/author"],
+    ["Applications", "/portal/applications"],
+    ["VIGYAAN catalogue", "/vigyaan"],
+    ["Events", "/events"],
+  ],
+  scientist: [
+    ["Research workspace", "/portal/scientist"],
+    ["Applications", "/portal/applications"],
+    ["Research & collaboration", "/research"],
+    ["Events", "/events"],
+  ],
+  admin: [
+    ["Submission review", "/portal/submissions"],
+    ["Content management", "/portal/content"],
+    ["Applications", "/portal/applications"],
+    ["Administration", "/portal/admin"],
+  ],
 };
 
 export function NotificationsPage() {
@@ -203,13 +230,7 @@ export function NotificationsPage() {
         <div className="space-y-4">
           <Panel title="Notification sources" description="Where portal alerts come from">
             <div className="space-y-2">
-              {[
-                ["Applications", "/portal/applications"],
-                ["Data requests", "/portal/scientist"],
-                ["Publications", "/portal/author"],
-                ["Events", "/events"],
-                ["System", "/portal/admin"],
-              ].map(([label, to]) => (
+              {(session ? SOURCES_BY_ROLE[session.role] : SOURCES_BY_ROLE.student).map(([label, to]) => (
                 <Link
                   key={label}
                   to={to}

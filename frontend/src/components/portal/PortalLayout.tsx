@@ -5,6 +5,7 @@ import {
   BookOpen,
   Bot,
   ChevronRight,
+  FileCheck2,
   FileStack,
   GraduationCap,
   LayoutDashboard,
@@ -55,6 +56,7 @@ const NAV_GROUPS: {
     items: [
       { label: "My learning", to: "/portal/learning", icon: GraduationCap, role: "student" },
       { label: "Application tracking", to: "/portal/applications", icon: Search },
+      { label: "Submission review", to: "/portal/submissions", icon: FileCheck2, role: "admin" },
       { label: "Content management", to: "/portal/content", icon: FileStack, role: "admin" },
       { label: "Virtual assistant", to: "/portal/assistant", icon: Bot },
     ],
@@ -70,6 +72,7 @@ const TITLES: Record<string, string> = {
   "/portal/admin": "Administration",
   "/portal/applications": "Application tracking",
   "/portal/notifications": "Notification centre",
+  "/portal/submissions": "Submission review",
   "/portal/content": "Content management",
   "/portal/assistant": "Virtual assistant",
 };
@@ -272,11 +275,12 @@ export function PortalLayout() {
                   <button
                     type="button"
                     onClick={signOut}
-                    className="grid h-6 w-6 place-items-center rounded text-slate-500 hover:bg-white/10 hover:text-white"
+                    className="flex items-center gap-1 rounded px-1 py-1 text-[8.5px] font-medium text-slate-400 transition-colors hover:bg-white/10 hover:text-white sm:px-1.5"
                     aria-label="Sign out"
                     title="Sign out"
                   >
                     <LogOut className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Sign out</span>
                   </button>
                 ) : (
                   <Link

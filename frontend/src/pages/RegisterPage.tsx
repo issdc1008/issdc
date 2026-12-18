@@ -15,7 +15,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import type { PortalRole } from "../data/portal";
 import { isEmail, ROLE_HOME } from "../lib/site";
 import { register } from "../lib/auth";
@@ -39,11 +39,17 @@ const BENEFITS = [
 ];
 
 export function RegisterPage() {
+  const [params] = useSearchParams();
+  const requestedRole = params.get("role");
+  const initialRole: PortalRole =
+    requestedRole === "author" || requestedRole === "student" || requestedRole === "scientist"
+      ? requestedRole
+      : "student";
   const [form, setForm] = useState({
     name: "",
     email: "",
     affiliation: "",
-    role: "student" as PortalRole,
+    role: initialRole,
     password: "",
     confirm: "",
     terms: false,
@@ -246,7 +252,7 @@ export function RegisterPage() {
                     value={form.password}
                     onChange={(event) => update("password", event.target.value)}
                     className="site-input-dark pl-9 pr-10"
-                    placeholder="6+ characters"
+                    placeholder="8+ characters"
                     autoComplete="new-password"
                     aria-invalid={Boolean(errors.password)}
                   />
@@ -305,7 +311,7 @@ export function RegisterPage() {
 
             <InlineNotice tone="info">
               Already have an account?{" "}
-              <Link to="/login" className="underline">
+              <Link to={`/login?role=${form.role}`} className="underline">
                 Sign in
               </Link>{" "}
               to switch roles, or open a dashboard directly from the{" "}

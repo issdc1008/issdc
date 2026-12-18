@@ -47,7 +47,14 @@ export const portalApi = {
     api<AuthorSubmission>("/api/portal/submissions", { method: "POST", body }),
   updateSubmission: (
     id: string,
-    body: { title?: string; abstract?: string; status?: string; reviewers?: number },
+    body: {
+      title?: string;
+      abstract?: string;
+      type?: string;
+      mission?: string;
+      status?: string;
+      reviewers?: number;
+    },
   ) =>
     api<AuthorSubmission>(`/api/portal/submissions/${encodeURIComponent(id)}`, {
       method: "PATCH",

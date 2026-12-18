@@ -99,7 +99,7 @@ export function VigyaanPage() {
             <Link to="/portal/author" className="btn-primary">
               <Users className="h-4 w-4" /> Author dashboard
             </Link>
-            <Link to="/register" className="btn-ghost">
+            <Link to="/register?role=author" className="btn-ghost">
               Create author account
             </Link>
           </>
@@ -302,8 +302,11 @@ export function VigyaanPage() {
               <Link to="/portal/author" className="btn-primary">
                 Author workspace <ArrowRight className="h-3.5 w-3.5" />
               </Link>
-              <Link to="/login" className="btn-ghost">
+              <Link to="/login?role=author" className="btn-ghost">
                 Sign in
+              </Link>
+              <Link to="/register?role=author" className="btn-ghost">
+                Create author account
               </Link>
             </div>
           </div>

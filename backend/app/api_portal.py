@@ -24,6 +24,7 @@ from .db import (
     DataRequest,
     LearningProgress,
     Notification,
+    Publication,
     ResearchProject,
     User,
     get_db,
@@ -43,6 +44,8 @@ APPLICATION_STATUSES = {
     "Completed",
 }
 SUBMISSION_STATUSES = {"Draft", "In review", "Revision requested", "Accepted", "Published", "Rejected"}
+SUBMISSION_TYPES = {"Research paper", "Conference paper", "Technical note"}
+SUBMISSION_EDITABLE_STATUSES = {"Draft", "Revision requested"}
 CONTENT_STATUSES = {"Draft", "In review", "Published", "Archived"}
 NOTIFICATION_KINDS = {"application", "data", "publication", "event", "system"}
 
@@ -92,6 +95,14 @@ def _notify(
     )
 
 
+def _notify_admins(db: Session, title: str, body: str, href: str = "/portal/submissions") -> None:
+    admins = db.scalars(
+        select(User).where(User.role == "admin", User.is_active.is_(True))
+    ).all()
+    for admin in admins:
+        _notify(db, admin.id, title, body, "publication", href)
+
+
 def _audit(db: Session, actor_id: Optional[str], action: str, entity: str, entity_id: str, detail: str = "") -> None:
     db.add(
         AuditLog(
@@ -137,8 +148,10 @@ def _notification_out(notification: Notification) -> dict:
     }
 
 
-def _submission_out(submission: AuthorSubmission) -> dict:
-    return {
+def _submission_out(
+    submission: AuthorSubmission, author: Optional[User] = None
+) -> dict:
+    data = {
         "id": submission.id,
         "title": submission.title,
         "type": submission.submission_type,
@@ -149,6 +162,11 @@ def _submission_out(submission: AuthorSubmission) -> dict:
         "reviewers": submission.reviewers,
         "lastUpdate": _date(submission.last_update),
     }
+    if author is not None:
+        data["author"] = author.name
+        data["authorEmail"] = author.email
+        data["authorAffiliation"] = author.affiliation or ""
+    return data
 
 
 def _project_out(project: ResearchProject) -> dict:
@@ -437,16 +455,51 @@ def read_all_notifications(request: Request, db: Session = Depends(get_db)) -> d
 # ------------------------------------------------------------------ submissions
 
 
+def _sync_published_submission(db: Session, row: AuthorSubmission, author: Optional[User]) -> None:
+    """Keep the public publication record aligned with a Published submission."""
+    pub_id = f"pub-{row.id.lower()}"
+    public_row = db.get(Publication, pub_id)
+    if row.status != "Published":
+        if public_row is not None:
+            db.delete(public_row)
+        return
+    pub_type = row.submission_type if row.submission_type in SUBMISSION_TYPES else "Research paper"
+    if public_row is None:
+        public_row = Publication(
+            id=pub_id,
+            title=row.title,
+            authors=author.name if author else "",
+            venue="VIGYAAN · ISSDC",
+            year=datetime.now(timezone.utc).year,
+            mission=row.mission,
+            summary=row.abstract,
+            doi="",
+            url="",
+            pub_type=pub_type,
+            is_official=False,
+        )
+        db.add(public_row)
+        return
+    public_row.title = row.title
+    if author is not None:
+        public_row.authors = author.name
+    public_row.mission = row.mission
+    public_row.summary = row.abstract
+    public_row.pub_type = pub_type
+
+
 class SubmissionCreate(BaseModel):
-    title: str = Field(..., min_length=4, max_length=400)
-    type: str = Field(default="Research article", max_length=80)
+    title: str = Field(..., min_length=10, max_length=400)
+    type: str = Field(default="Research paper", max_length=80)
     mission: str = Field(default="", max_length=120)
     abstract: str = Field(default="", max_length=5000)
 
 
 class SubmissionUpdate(BaseModel):
-    title: Optional[str] = Field(default=None, min_length=4, max_length=400)
+    title: Optional[str] = Field(default=None, min_length=10, max_length=400)
     abstract: Optional[str] = Field(default=None, max_length=5000)
+    type: Optional[str] = Field(default=None, max_length=80)
+    mission: Optional[str] = Field(default=None, max_length=120)
     status: Optional[str] = Field(default=None, max_length=40)
     reviewers: Optional[int] = Field(default=None, ge=0, le=10)
 
@@ -457,7 +510,19 @@ def list_submissions(request: Request, db: Session = Depends(get_db)) -> list[di
     query = select(AuthorSubmission).order_by(AuthorSubmission.last_update.desc())
     if user["role"] != "admin":
         query = query.where(AuthorSubmission.user_id == user["id"])
-    return [_submission_out(row) for row in db.scalars(query).all()]
+    rows = db.scalars(query).all()
+    if user["role"] != "admin":
+        return [_submission_out(row) for row in rows]
+    author_ids = {row.user_id for row in rows}
+    authors = (
+        {
+            author.id: author
+            for author in db.scalars(select(User).where(User.id.in_(author_ids))).all()
+        }
+        if author_ids
+        else {}
+    )
+    return [_submission_out(row, authors.get(row.user_id)) for row in rows]
 
 
 @router.post("/submissions", status_code=201)
@@ -466,11 +531,23 @@ def create_submission(
 ) -> dict:
     user = require_roles(request, "author")
     require_csrf(request)
+    submission_type = payload.type.strip()
+    if submission_type not in SUBMISSION_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail="Choose Research paper, Conference paper or Technical note.",
+        )
+    title = payload.title.strip()
+    if len(title) < 10:
+        raise HTTPException(
+            status_code=400,
+            detail="Use a manuscript title of at least 10 characters.",
+        )
     row = AuthorSubmission(
         id=_next_id(db, AuthorSubmission, AuthorSubmission.id, "VIG"),
         user_id=user["id"],
-        title=payload.title.strip(),
-        submission_type=payload.type,
+        title=title,
+        submission_type=submission_type,
         mission=payload.mission.strip(),
         abstract=payload.abstract.strip(),
         status="Draft",
@@ -505,39 +582,93 @@ def update_submission(
     row = db.get(AuthorSubmission, submission_id.strip().upper())
     if not row:
         raise HTTPException(status_code=404, detail="Submission not found.")
-    if user["role"] != "admin" and row.user_id != user["id"]:
+    is_admin = user["role"] == "admin"
+    if not is_admin and row.user_id != user["id"]:
         raise HTTPException(status_code=403, detail="You cannot edit this submission.")
+    previous_status = row.status
+
+    content_changed = any(
+        value is not None
+        for value in (payload.title, payload.abstract, payload.type, payload.mission)
+    )
+    if content_changed and not is_admin and row.status not in SUBMISSION_EDITABLE_STATUSES:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "This manuscript is locked while it is in editorial review. "
+                "You can edit it again if a revision is requested."
+            ),
+        )
+
     if payload.title is not None:
-        row.title = payload.title.strip()
+        title = payload.title.strip()
+        if len(title) < 10:
+            raise HTTPException(
+                status_code=400,
+                detail="Use a manuscript title of at least 10 characters.",
+            )
+        row.title = title
     if payload.abstract is not None:
         row.abstract = payload.abstract.strip()
+    if payload.type is not None:
+        submission_type = payload.type.strip()
+        if submission_type not in SUBMISSION_TYPES:
+            raise HTTPException(
+                status_code=400,
+                detail="Choose Research paper, Conference paper or Technical note.",
+            )
+        row.submission_type = submission_type
+    if payload.mission is not None:
+        row.mission = payload.mission.strip()
+
     if payload.status is not None:
-        if user["role"] == "admin":
+        if is_admin:
             if payload.status not in SUBMISSION_STATUSES:
                 raise HTTPException(status_code=400, detail="Unknown submission status.")
             row.status = payload.status
-            _notify(
-                db,
-                row.user_id,
-                f"Submission {row.id} updated",
-                f"{row.title} is now marked {row.status}.",
-                "publication",
-                "/portal/author",
-            )
+            if payload.status != previous_status:
+                _notify(
+                    db,
+                    row.user_id,
+                    f"Submission {row.id} updated",
+                    f"{row.title} is now marked {row.status}.",
+                    "publication",
+                    "/vigyaan" if payload.status == "Published" else "/portal/author",
+                )
         else:
-            if payload.status != "In review" or row.status not in {"Draft", "Revision requested"}:
+            if payload.status != "In review" or row.status not in SUBMISSION_EDITABLE_STATUSES:
                 raise HTTPException(
                     status_code=403,
-                    detail="Only administrators can change review status.",
+                    detail="Only editors can change review status.",
+                )
+            if not row.mission.strip():
+                raise HTTPException(
+                    status_code=400,
+                    detail="Select the mission this manuscript relates to before submitting.",
+                )
+            if len(row.abstract.strip()) < 40:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Add an abstract of at least 40 characters before submitting for review.",
                 )
             row.status = "In review"
-            _audit(db, user["id"], "submit", "submission", row.id, row.title)
+            _notify_admins(
+                db,
+                f"New VIGYAAN submission {row.id}",
+                f"{user['name']} submitted “{row.title}” for editorial review.",
+            )
+
     if payload.reviewers is not None:
-        if user["role"] != "admin":
-            raise HTTPException(status_code=403, detail="Only administrators can assign reviewers.")
+        if not is_admin:
+            raise HTTPException(status_code=403, detail="Only editors can assign reviewers.")
         row.reviewers = payload.reviewers
+
+    if is_admin and (previous_status == "Published" or row.status == "Published"):
+        _sync_published_submission(db, row, db.get(User, row.user_id))
+
     row.last_update = utcnow()
-    _audit(db, user["id"], "update", "submission", row.id, row.status)
+    action = "submit" if payload.status is not None and not is_admin else "update"
+    _audit(db, user["id"], action, "submission", row.id, row.title if action == "submit" else row.status)
     db.commit()
     db.refresh(row)
     return _submission_out(row)
@@ -900,6 +1031,12 @@ def portal_metrics(request: Request, db: Session = Depends(get_db)) -> dict:
         "content": db.scalar(select(func.count(ContentItem.id))) or 0,
         "openReviews": db.scalar(
             select(func.count(ContentItem.id)).where(ContentItem.status == "In review")
+        )
+        or 0,
+        "submissionReviews": db.scalar(
+            select(func.count(AuthorSubmission.id)).where(
+                AuthorSubmission.status.in_(["In review", "Revision requested"])
+            )
         )
         or 0,
         "weekly": weekly,

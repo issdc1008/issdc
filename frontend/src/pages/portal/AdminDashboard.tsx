@@ -5,6 +5,7 @@ import {
   Bell,
   BookOpen,
   CheckCircle2,
+  FileCheck2,
   FileStack,
   Gauge,
   LayoutDashboard,
@@ -53,7 +54,7 @@ export function AdminDashboard() {
   const stats = [
     { label: "Registered users", value: String(metrics?.users ?? 0), delta: "All roles", icon: Users },
     { label: "Applications", value: String(metrics?.applications ?? 0), delta: "Across programmes", icon: FileStack },
-    { label: "Submissions", value: String(metrics?.submissions ?? 0), delta: "VIGYAAN records", icon: BookOpen },
+    { label: "Submissions", value: String(metrics?.submissions ?? 0), delta: `${metrics?.submissionReviews ?? 0} awaiting decision`, icon: BookOpen },
     { label: "Content items", value: String(metrics?.content ?? 0), delta: `${review} in review`, icon: FileStack },
   ];
 
@@ -90,7 +91,10 @@ export function AdminDashboard() {
         description="Content operations, user roles, publishing status and live portal metrics."
         actions={
           <>
-            <Link to="/portal/content" className="btn-primary py-2 text-[11.5px]">
+            <Link to="/portal/submissions" className="btn-primary py-2 text-[11.5px]">
+              <FileCheck2 className="h-3.5 w-3.5" /> Submission review
+            </Link>
+            <Link to="/portal/content" className="btn-ghost py-2 text-[11.5px]">
               <FileStack className="h-3.5 w-3.5" /> Content management
             </Link>
             <Link to="/portal/notifications" className="btn-ghost py-2 text-[11.5px]">
@@ -311,7 +315,7 @@ export function AdminDashboard() {
             <div className="grid grid-cols-2 gap-2">
               {[
                 { label: "Add content", to: "/portal/content", icon: FileStack },
-                { label: "Review queue", to: "/portal/content", icon: CheckCircle2 },
+                { label: "Review submissions", to: "/portal/submissions", icon: CheckCircle2 },
                 { label: "Send notice", to: "/portal/notifications", icon: Bell },
                 { label: "Public site", to: "/", icon: LayoutDashboard },
               ].map((action) => {

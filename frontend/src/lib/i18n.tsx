@@ -60,6 +60,7 @@ const HI: Record<string, string> = {
   "Default font size": "डिफ़ॉल्ट फ़ॉन्ट आकार",
   "Decrease font size": "फ़ॉन्ट आकार घटाएँ",
   Notifications: "सूचनाएँ",
+  "Sign out": "साइन आउट",
   "Official ISSDC": "आधिकारिक ISSDC",
   "Student dashboard": "छात्र डैशबोर्ड",
   "Author dashboard": "लेखक डैशबोर्ड",

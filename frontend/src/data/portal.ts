@@ -35,6 +35,9 @@ export interface AuthorSubmission {
   status: string;
   reviewers: number;
   lastUpdate: string;
+  author?: string;
+  authorEmail?: string;
+  authorAffiliation?: string;
 }
 
 export interface ScientistProject {
@@ -111,6 +114,7 @@ export interface PortalMetrics {
   submissions: number;
   content: number;
   openReviews: number;
+  submissionReviews?: number;
   weekly: WeeklyActivity[];
 }
 

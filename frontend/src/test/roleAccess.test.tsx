@@ -39,4 +39,22 @@ describe("role-isolated portal navigation", () => {
     expect(screen.queryByRole("link", { name: /Content management/ })).toBeNull();
     expect(screen.getByRole("link", { name: "Portal home" })).not.toBeNull();
   });
+
+  it("gives administrators the VIGYAAN submission review workspace", () => {
+    setSessionUser({ id: "u2", email: "admin@issdc.local", name: "Admin", role: "admin" });
+    renderPortal();
+
+    expect(screen.getByRole("link", { name: "Submission review" }).getAttribute("href")).toBe(
+      "/portal/submissions",
+    );
+    expect(screen.getByRole("link", { name: "Content management" })).not.toBeNull();
+    expect(screen.queryByRole("link", { name: "Author" })).toBeNull();
+  });
+
+  it("keeps submission review hidden from students", () => {
+    setSessionUser({ id: "u1", email: "student@gmail.com", name: "Student", role: "student" });
+    renderPortal();
+
+    expect(screen.queryByRole("link", { name: "Submission review" })).toBeNull();
+  });
 });

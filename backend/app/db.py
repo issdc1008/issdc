@@ -449,7 +449,7 @@ class AuthorSubmission(Base):
         ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
     )
     title: Mapped[str] = mapped_column(String(400), nullable=False)
-    submission_type: Mapped[str] = mapped_column(String(80), default="Research article", nullable=False)
+    submission_type: Mapped[str] = mapped_column(String(80), default="Research paper", nullable=False)
     mission: Mapped[str] = mapped_column(String(120), default="", nullable=False)
     abstract: Mapped[str] = mapped_column(Text, default="", nullable=False)
     status: Mapped[str] = mapped_column(String(40), default="Draft", nullable=False)
