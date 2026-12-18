@@ -59,4 +59,20 @@ USER_AGENT = os.getenv(
     "ISSDC-VirtualAssistant-KnowledgeBot/1.0 (+educational project; contact: issdc@istrac.gov.in)",
 )
 
+# Authentik OpenID Connect (OIDC) configuration
+AUTH_MODE = os.getenv("AUTH_MODE", "local").strip().lower()
+ALLOW_LOCAL_LOGIN = os.getenv("ALLOW_LOCAL_LOGIN", "1").strip().lower() not in {
+    "0", "false", "no", "off",
+}
+
+AUTHENTIK_ISSUER = os.getenv("AUTHENTIK_ISSUER", "").strip().rstrip("/")
+AUTHENTIK_CLIENT_ID = os.getenv("AUTHENTIK_CLIENT_ID", "").strip()
+AUTHENTIK_CLIENT_SECRET = os.getenv("AUTHENTIK_CLIENT_SECRET", "").strip()
+AUTHENTIK_REDIRECT_URI = os.getenv("AUTHENTIK_REDIRECT_URI", "").strip()
+AUTHENTIK_SCOPES = os.getenv(
+    "AUTHENTIK_SCOPES", "openid email profile groups"
+).strip()
+
+SESSION_SECRET = os.getenv("SESSION_SECRET", "").strip()
+
 llm_configured = bool(OPENAI_API_KEY)
