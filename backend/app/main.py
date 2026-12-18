@@ -11,9 +11,10 @@ from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from typing import Deque, Dict, List, Literal, Optional
 
+from authlib.integrations.starlette_client import OAuth
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 from starlette.concurrency import run_in_threadpool
@@ -31,6 +32,47 @@ RATE_LIMIT_PER_MINUTE = 30
 _request_log: Dict[str, Deque[float]] = defaultdict(deque)
 _auth_request_log: Dict[str, Deque[float]] = defaultdict(deque)
 
+
+# ---------------------------------------------------------------------
+# Authentik OpenID Connect configuration
+# ---------------------------------------------------------------------
+
+oauth = OAuth()
+
+if config.AUTH_MODE == "authentik":
+    if not all(
+        [
+            config.AUTHENTIK_ISSUER,
+            config.AUTHENTIK_CLIENT_ID,
+            config.AUTHENTIK_CLIENT_SECRET,
+            config.AUTHENTIK_REDIRECT_URI,
+            config.SESSION_SECRET,
+        ]
+    ):
+        raise RuntimeError(
+            "Authentik configuration is incomplete. "
+            "Check the Authentik environment variables."
+        )
+
+    issuer = config.AUTHENTIK_ISSUER.rstrip("/") + "/"
+
+    oauth.register(
+        name="authentik",
+        client_id=config.AUTHENTIK_CLIENT_ID,
+        client_secret=config.AUTHENTIK_CLIENT_SECRET,
+        server_metadata_url=(
+            issuer + ".well-known/openid-configuration"
+        ),
+        client_kwargs={
+            "scope": config.AUTHENTIK_SCOPES,
+            "code_challenge_method": "S256",
+        },
+    )
+
+
+# ---------------------------------------------------------------------
+# Application lifecycle
+# ---------------------------------------------------------------------
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -53,7 +95,6 @@ async def lifespan(app: FastAPI):
 
     print(f"[startup] answer mode: {app.state.engine.mode}")
 
-    # Pre-load the local model in the background so the first question is fast.
     if app.state.engine.mode == "local":
         import threading
 
@@ -87,13 +128,8 @@ app.add_middleware(
 )
 
 
-# Enable signed server-side session support when Authentik is enabled.
+# Authlib needs a signed session to temporarily store OAuth state and nonce.
 if config.AUTH_MODE == "authentik":
-    if not config.SESSION_SECRET:
-        raise RuntimeError(
-            "SESSION_SECRET must be configured when Authentik is enabled."
-        )
-
     app.add_middleware(
         SessionMiddleware,
         secret_key=config.SESSION_SECRET,
@@ -101,6 +137,10 @@ if config.AUTH_MODE == "authentik":
         https_only=config.AUTHENTIK_REDIRECT_URI.startswith("https://"),
     )
 
+
+# ---------------------------------------------------------------------
+# Request models
+# ---------------------------------------------------------------------
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant", "system"]
@@ -161,12 +201,15 @@ class UserOut(BaseModel):
     id: str
     email: str
     name: str
-
     role: Literal["student", "author", "scientist", "admin"]
 
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
 
+
+# ---------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------
 
 def _client_key(request: Request) -> str:
     forwarded = request.headers.get("x-forwarded-for")
@@ -222,7 +265,7 @@ def _current_user(request: Request) -> Optional[dict]:
 
 
 def _set_auth_cookies(
-    response: JSONResponse,
+    response: Response,
     token: str,
     csrf: str,
     secure: bool,
@@ -249,7 +292,7 @@ def _set_auth_cookies(
 
 
 def _delete_auth_cookies(
-    response: JSONResponse,
+    response: Response,
     secure: bool,
 ) -> None:
     response.delete_cookie(
@@ -274,17 +317,163 @@ def _secure_cookies(request: Request) -> bool:
     )
 
 
+def _local_login_allowed() -> bool:
+    return not (
+        config.AUTH_MODE == "authentik"
+        and not config.ALLOW_LOCAL_LOGIN
+    )
+
+
+def _login_redirect(error: str) -> RedirectResponse:
+    return RedirectResponse(
+        url=f"/#/login?error={error}",
+        status_code=303,
+    )
+
+
+# ---------------------------------------------------------------------
+# Current user
+# ---------------------------------------------------------------------
+
 @app.get("/api/auth/me")
 async def auth_me(request: Request) -> dict:
-    # Return a null user for visitors who are not signed in.
     return {"user": _current_user(request)}
 
+
+# ---------------------------------------------------------------------
+# Authentik login
+# ---------------------------------------------------------------------
+
+@app.get("/api/auth/oidc/login")
+async def authentik_login(request: Request):
+    if config.AUTH_MODE != "authentik":
+        raise HTTPException(
+            status_code=404,
+            detail="Authentik login is not enabled.",
+        )
+
+    if _auth_rate_limited(request):
+        raise HTTPException(
+            status_code=429,
+            detail="Too many sign-in attempts. Try again later.",
+        )
+
+    client = oauth.create_client("authentik")
+
+    if client is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Authentik login is unavailable.",
+        )
+
+    return await client.authorize_redirect(
+        request,
+        config.AUTHENTIK_REDIRECT_URI,
+    )
+
+
+# ---------------------------------------------------------------------
+# Authentik callback
+# ---------------------------------------------------------------------
+
+@app.get("/api/auth/oidc/callback")
+async def authentik_callback(request: Request):
+    if config.AUTH_MODE != "authentik":
+        raise HTTPException(
+            status_code=404,
+            detail="Authentik login is not enabled.",
+        )
+
+    client = oauth.create_client("authentik")
+
+    if client is None:
+        return _login_redirect("sso_failed")
+
+    try:
+        # Authlib validates the OAuth state and OIDC ID token.
+        token_data = await client.authorize_access_token(request)
+
+        userinfo = token_data.get("userinfo")
+
+        if not userinfo:
+            return _login_redirect("sso_failed")
+
+        subject = userinfo.get("sub")
+        email = userinfo.get("email")
+        name = userinfo.get("name")
+        email_verified = userinfo.get("email_verified")
+        groups = userinfo.get("groups", [])
+
+        # Do not accept unverified email addresses or missing identities.
+        if (
+            not isinstance(subject, str)
+            or not subject.strip()
+            or not isinstance(email, str)
+            or not EMAIL_RE.match(email.strip())
+            or not isinstance(name, str)
+            or not name.strip()
+            or email_verified is not True
+            or not isinstance(groups, list)
+            or not all(isinstance(group, str) for group in groups)
+        ):
+            return _login_redirect("sso_failed")
+
+        # The backend assigns the ISSDC role from approved Authentik groups.
+        user = await run_in_threadpool(
+            auth.authenticate_authentik_user,
+            subject,
+            email,
+            name,
+            groups,
+            email_verified,
+        )
+
+        if not user:
+            return _login_redirect("role_not_assigned")
+
+        # Create the normal ISSDC session used by the existing frontend.
+        session_token, csrf = await run_in_threadpool(
+            auth.create_session,
+            user["id"],
+        )
+
+        # Clear temporary OAuth state after successful authentication.
+        request.session.clear()
+
+        response = RedirectResponse(
+            url="/#/",
+            status_code=303,
+        )
+
+        _set_auth_cookies(
+            response,
+            session_token,
+            csrf,
+            _secure_cookies(request),
+        )
+
+        return response
+
+    except Exception:
+        # Do not expose provider responses, tokens, or secrets to the browser.
+        return _login_redirect("sso_failed")
+
+
+# ---------------------------------------------------------------------
+# Local email/password login
+# ---------------------------------------------------------------------
 
 @app.post("/api/auth/login")
 async def auth_login(
     payload: LoginRequest,
     request: Request,
 ) -> JSONResponse:
+
+    if not _local_login_allowed():
+        raise HTTPException(
+            status_code=403,
+            detail="Local login is disabled. Use ISSDC single sign-on.",
+        )
 
     if _auth_rate_limited(request):
         raise HTTPException(
@@ -341,11 +530,21 @@ async def auth_login(
     return response
 
 
+# ---------------------------------------------------------------------
+# Local registration
+# ---------------------------------------------------------------------
+
 @app.post("/api/auth/register")
 async def auth_register(
     payload: RegisterRequest,
     request: Request,
 ) -> JSONResponse:
+
+    if not _local_login_allowed():
+        raise HTTPException(
+            status_code=403,
+            detail="Local registration is disabled.",
+        )
 
     if _auth_rate_limited(request):
         raise HTTPException(
@@ -392,6 +591,10 @@ async def auth_register(
     return response
 
 
+# ---------------------------------------------------------------------
+# Logout
+# ---------------------------------------------------------------------
+
 @app.post("/api/auth/logout")
 async def auth_logout(request: Request) -> JSONResponse:
     token = _session_token(request)
@@ -422,6 +625,10 @@ async def auth_logout(request: Request) -> JSONResponse:
 
     return response
 
+
+# ---------------------------------------------------------------------
+# Health and knowledge endpoints
+# ---------------------------------------------------------------------
 
 @app.get("/api/health")
 async def health(request: Request) -> dict:
@@ -466,6 +673,10 @@ async def knowledge(request: Request) -> dict:
         ),
     }
 
+
+# ---------------------------------------------------------------------
+# Streaming chat
+# ---------------------------------------------------------------------
 
 @app.post("/api/chat/stream")
 async def chat_stream(
@@ -596,6 +807,10 @@ async def chat_stream(
     )
 
 
+# ---------------------------------------------------------------------
+# Normal chat
+# ---------------------------------------------------------------------
+
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat(
     payload: ChatRequest,
@@ -675,6 +890,10 @@ async def chat(
     )
 
 
+# ---------------------------------------------------------------------
+# Error handling
+# ---------------------------------------------------------------------
+
 @app.exception_handler(HTTPException)
 async def http_exception_handler(
     request: Request,
@@ -686,7 +905,10 @@ async def http_exception_handler(
     )
 
 
-# Serve the frontend when its production build is available.
+# ---------------------------------------------------------------------
+# Frontend static files
+# ---------------------------------------------------------------------
+
 if config.FRONTEND_DIST.exists():
     app.mount(
         "/",
