@@ -10,7 +10,8 @@ import {
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { DOCUMENTS, DOCUMENT_TYPES, OFFICIAL } from "../data/site";
+import { DOCUMENT_TYPES, OFFICIAL } from "../data/site";
+import { useSiteContent } from "../lib/content";
 import { EmptyState, InlineNotice, PageHero, Reveal, StatusPill } from "../components/site/ui";
 
 const TYPE_ICON = {
@@ -26,12 +27,16 @@ export function DocumentsPage() {
   const [query, setQuery] = useState("");
   const [type, setType] = useState<(typeof DOCUMENT_TYPES)[number]>("All types");
   const [mission, setMission] = useState("All missions");
+  const { documents: allDocuments, loading, error, refresh } = useSiteContent();
 
-  const missions = useMemo(() => ["All missions", ...Array.from(new Set(DOCUMENTS.map((doc) => doc.mission)))], []);
+  const missions = useMemo(
+    () => ["All missions", ...Array.from(new Set(allDocuments.map((doc) => doc.mission)))],
+    [allDocuments],
+  );
 
   const documents = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return DOCUMENTS.filter((doc) => {
+    return allDocuments.filter((doc) => {
       const matchesType = type === "All types" || doc.type === type;
       const matchesMission = mission === "All missions" || doc.mission === mission;
       const matchesQuery =
@@ -42,9 +47,9 @@ export function DocumentsPage() {
         doc.type.toLowerCase().includes(q);
       return matchesType && matchesMission && matchesQuery;
     });
-  }, [query, type, mission]);
+  }, [allDocuments, query, type, mission]);
 
-  const featured = DOCUMENTS.filter((doc) => doc.type === "Payload handbook").slice(0, 3);
+  const featured = allDocuments.filter((doc) => doc.type === "Payload handbook").slice(0, 3);
 
   return (
     <div>
@@ -69,7 +74,7 @@ export function DocumentsPage() {
               Official document archive <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
             <span className="site-chip">
-              <ShieldCheck className="h-3 w-3" /> {DOCUMENTS.length} official PDF links
+              <ShieldCheck className="h-3 w-3" /> {allDocuments.length} official document links
             </span>
           </>
         }
@@ -157,12 +162,27 @@ export function DocumentsPage() {
 
         <div className="mt-4 flex items-center justify-between gap-3 text-[10.5px] text-slate-500">
           <p>
-            <span className="font-semibold text-slate-300">{documents.length}</span> of {DOCUMENTS.length} documents
+            <span className="font-semibold text-slate-300">{documents.length}</span> of {allDocuments.length} documents
           </p>
           <p className="hidden sm:block">PDFs open on the official ISSDC website</p>
         </div>
 
-        {documents.length === 0 ? (
+        {error && (
+          <InlineNotice tone="warning" className="mt-4">
+            {error}{" "}
+            <button type="button" onClick={refresh} className="underline underline-offset-2">
+              Try again
+            </button>
+          </InlineNotice>
+        )}
+
+        {loading ? (
+          <div className="mt-5 space-y-2">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div key={index} className="h-16 animate-pulse rounded-xl border border-white/[0.08] bg-white/[0.03]" />
+            ))}
+          </div>
+        ) : documents.length === 0 ? (
           <div className="mt-6">
             <EmptyState
               icon={<Search className="h-5 w-5" />}

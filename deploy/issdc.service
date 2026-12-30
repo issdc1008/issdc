@@ -1,0 +1,35 @@
+[Unit]
+Description=ISSDC portal and Chat ISSDC backend
+Documentation=https://issdc.example.org/
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=issdc
+Group=issdc
+WorkingDirectory=/opt/issdc/backend
+EnvironmentFile=/etc/issdc/issdc.env
+Environment=OMP_NUM_THREADS=12
+Environment="RES_OPTIONS=timeout:1 attempts:1"
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/issdc/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+
+# The model is loaded once at start-up and kept in memory. Give the service
+# enough time to become healthy before systemd reports success.
+TimeoutStartSec=180
+
+# Hardening. ReadWritePaths covers the SQLite fallback, uploads, caches and
+# the knowledge base; adjust if you move these paths.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/issdc/data /opt/issdc/models
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

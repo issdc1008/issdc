@@ -447,7 +447,7 @@ export function DataServicesPage() {
               })}
             </div>
             <InlineNotice tone="warning" className="mt-4" icon={<ShieldCheck className="h-4 w-4" />}>
-              This concept site does not host or mirror mission data. All downloads open the official ISSDC service.
+              This portal does not host or mirror mission data. All downloads open the official ISSDC service.
             </InlineNotice>
           </div>
 

@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 const DESTINATIONS = [
   { label: "Mission archive", to: "/missions", body: "Lunar, planetary, astronomy and solar missions." },
   { label: "Data & services", to: "/data", body: "PRADAN, ISDA and access routes." },
-  { label: "Search", to: "/search", body: "Search the whole concept portal." },
+  { label: "Search", to: "/search", body: "Search the whole portal." },
   { label: "Student dashboard", to: "/portal/student", body: "Learning progress and applications." },
 ];
 
@@ -22,7 +22,7 @@ export function NotFoundPage() {
         This page isn&rsquo;t in the archive.
       </h1>
       <p className="mx-auto mt-3 max-w-lg text-[13px] leading-relaxed text-slate-400">
-        The link may be incomplete, or the page may not exist in this frontend concept. Try a destination below or
+        The link may be incomplete, or the page may have moved. Try a destination below or
         search the portal.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-2">

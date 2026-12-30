@@ -15,7 +15,8 @@ import {
   Waves,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { OFFICIAL, PUBLICATIONS, RESEARCH_AREAS } from "../data/site";
+import { OFFICIAL, RESEARCH_AREAS } from "../data/site";
+import { useSiteContent } from "../lib/content";
 import { PageHero, Reveal, SectionHeading, StatusPill } from "../components/site/ui";
 
 const ICONS = {
@@ -52,7 +53,7 @@ const PATHWAYS = [
   {
     icon: BookOpen,
     title: "Student research",
-    body: "Students can begin with guided pathways, then explore public documentation and sample research questions.",
+    body: "Students can begin with guided pathways, then explore public documentation and research questions.",
     cta: "GYAAN pathways",
     to: "/gyaan",
   },
@@ -73,7 +74,7 @@ const PROPOSAL_STEPS = [
   },
   {
     title: "Submit and track",
-    body: "Use the mission's proposal system. The concept portal shows how application status could be tracked.",
+    body: "Use the mission's proposal system. The scientist dashboard shows how application status is tracked.",
   },
   {
     title: "Access and acknowledge",
@@ -112,6 +113,7 @@ const OPPORTUNITIES = [
 ];
 
 export function ResearchPage() {
+  const { publications } = useSiteContent();
   return (
     <div>
       <PageHero
@@ -143,7 +145,7 @@ export function ResearchPage() {
           <div className="grid grid-cols-2 gap-2">
             {[
               { value: String(RESEARCH_AREAS.length), label: "Research themes" },
-              { value: String(PUBLICATIONS.filter((p) => !p.sample).length), label: "Indexed papers" },
+              { value: String(publications.length), label: "Indexed papers" },
               { value: "PDS", label: "Archive standard" },
               { value: "ISDA", label: "Science archive" },
             ].map((stat) => (
@@ -300,7 +302,7 @@ export function ResearchPage() {
         <div className="site-container py-12 sm:py-14">
           <SectionHeading
             eyebrow="Opportunities"
-            title="Current-looking calls, clearly labelled"
+            title="Current proposal calls and guides"
             description="Official proposal documents and portals are linked below. Check each source for current cycles and deadlines."
           />
           <div className="mt-5 space-y-2.5">
@@ -351,14 +353,12 @@ export function ResearchPage() {
           }
         />
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          {PUBLICATIONS.filter((paper) => !paper.sample)
-            .slice(0, 4)
-            .map((paper) => (
+          {publications.slice(0, 4).map((paper) => (
               <a
                 key={paper.id}
-                href={paper.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={paper.url || "/vigyaan"}
+                target={paper.url ? "_blank" : undefined}
+                rel={paper.url ? "noopener noreferrer" : undefined}
                 className="group rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 transition-colors hover:border-sci-400/25 hover:bg-white/[0.04]"
               >
                 <div className="flex items-center gap-2">
@@ -383,7 +383,7 @@ export function ResearchPage() {
           <div>
             <p className="font-site text-[16px] font-semibold text-white">Have a collaboration idea?</p>
             <p className="mt-0.5 text-[11.5px] text-slate-400">
-              Use the demo scientist workspace to see how projects, data requests and collaborators could be managed.
+              Use the scientist workspace to create a project, request archived data and follow proposal status.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">

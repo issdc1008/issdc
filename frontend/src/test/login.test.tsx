@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { screen, waitFor } from "@testing-library/react";
 import { Route, Routes } from "react-router-dom";
 import { LoginPage } from "../pages/LoginPage";
-import { DEMO_CREDENTIALS } from "../lib/demoCredentials";
 import { getSessionUser } from "../lib/sessionStore";
 import { renderWithProviders } from "./helpers";
 
@@ -19,6 +18,8 @@ function renderLogin(route = "/login?role=student") {
     route,
   );
 }
+
+const STUDENT = { email: "student@example.org", password: "StudentPass123!" };
 
 const okResponse = (user: object) =>
   ({ ok: true, json: async () => user }) as unknown as Response;
@@ -37,8 +38,8 @@ beforeEach(() => {
           role?: string;
         };
         const valid =
-          body.email === DEMO_CREDENTIALS.student.email &&
-          body.password === DEMO_CREDENTIALS.student.password &&
+          body.email === STUDENT.email &&
+          body.password === STUDENT.password &&
           (!body.role || body.role === "student");
         return valid
           ? okResponse({ id: "u1", email: body.email, name: "Student", role: "student" })
@@ -77,7 +78,7 @@ describe("login flow", () => {
   it("rejects a wrong password and stays on the login page", async () => {
     const user = userEvent.setup();
     renderLogin();
-    await user.type(screen.getByLabelText("Email address"), DEMO_CREDENTIALS.student.email);
+    await user.type(screen.getByLabelText("Email address"), STUDENT.email);
     await user.type(screen.getByLabelText("Password"), "wrongpass");
     await user.click(screen.getByRole("button", { name: /Sign in as student/i }));
     expect(screen.getByText("Incorrect email or password.")).not.toBeNull();
@@ -87,14 +88,14 @@ describe("login flow", () => {
   it("signs in through the server and reaches the focused dashboard", async () => {
     const user = userEvent.setup();
     renderLogin();
-    await user.type(screen.getByLabelText("Email address"), DEMO_CREDENTIALS.student.email);
-    await user.type(screen.getByLabelText("Password"), DEMO_CREDENTIALS.student.password);
+    await user.type(screen.getByLabelText("Email address"), STUDENT.email);
+    await user.type(screen.getByLabelText("Password"), STUDENT.password);
     await user.click(screen.getByRole("button", { name: /Sign in as student/i }));
 
     await waitFor(() => {
       expect(screen.getByText("student dashboard reached")).not.toBeNull();
     });
     expect(getSessionUser()?.role).toBe("student");
-    expect(getSessionUser()?.email).toBe(DEMO_CREDENTIALS.student.email);
+    expect(getSessionUser()?.email).toBe(STUDENT.email);
   });
 });

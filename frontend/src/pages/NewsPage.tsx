@@ -11,7 +11,9 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ANNOUNCEMENTS, MISSIONS, OFFICIAL } from "../data/site";
+import { OFFICIAL } from "../data/site";
+import { useSiteContent } from "../lib/content";
+import { api } from "../lib/http";
 import { formatDate, isEmail } from "../lib/site";
 import { EmptyState, InlineNotice, PageHero, Reveal, SegmentedTabs, StatusPill } from "../components/site/ui";
 import { cn } from "../lib/utils";
@@ -31,20 +33,27 @@ export function NewsPage() {
   const [subscribed, setSubscribed] = useState(false);
   const [error, setError] = useState("");
 
+  const { announcements, missions, loading, error: contentError, refresh } = useSiteContent();
   const sorted = useMemo(
-    () => [...ANNOUNCEMENTS].sort((a, b) => b.date.localeCompare(a.date)),
-    [],
+    () => [...announcements].sort((a, b) => b.date.localeCompare(a.date)),
+    [announcements],
   );
   const visible = filter === "All updates" ? sorted : sorted.filter((item) => item.category === filter);
 
-  const subscribe = (event: React.FormEvent) => {
+  const subscribe = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!isEmail(email)) {
       setError("Enter a valid email address to continue.");
       return;
     }
     setError("");
-    setSubscribed(true);
+    try {
+      await api("/api/newsletter", { method: "POST", body: { email } });
+      setSubscribed(true);
+      setEmail("");
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Subscription failed. Please try again.");
+    }
   };
 
   return (
@@ -70,15 +79,15 @@ export function NewsPage() {
               <span className="site-chip-blue">
                 <BellRing className="h-3 w-3" /> Update digest
               </span>
-              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-500">Local form</span>
+              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-500">Email digest</span>
             </div>
             {subscribed ? (
               <div className="mt-3 flex items-start gap-2.5">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />
                 <div>
-                  <p className="text-[12px] font-semibold text-white">Sample subscription recorded</p>
+                  <p className="text-[12px] font-semibold text-white">Subscription received</p>
                   <p className="mt-0.5 text-[10.5px] leading-relaxed text-slate-500">
-                    Nothing was sent or stored on a server. This confirms the frontend form only.
+                    This address is now registered for the ISSDC update digest.
                   </p>
                 </div>
               </div>
@@ -97,13 +106,13 @@ export function NewsPage() {
                     className="site-input-dark"
                     autoComplete="email"
                   />
-                  <button type="submit" className="btn-teal shrink-0 px-3 py-2" aria-label="Subscribe to demo digest">
+                  <button type="submit" className="btn-teal shrink-0 px-3 py-2" aria-label="Subscribe to the update digest">
                     <Mail className="h-4 w-4" />
                   </button>
                 </div>
                 {error && <p className="mt-1.5 text-[10px] text-rose-300">{error}</p>}
                 <p className="mt-2 text-[9.5px] leading-relaxed text-slate-600">
-                  Frontend-only demo. No data leaves your browser.
+                  We use this address only for ISSDC update notices.
                 </p>
               </form>
             )}
@@ -112,6 +121,15 @@ export function NewsPage() {
       />
 
       <section className="site-container py-10 sm:py-12">
+        {error && (
+          <InlineNotice tone="warning" className="mb-4">
+            {error}{" "}
+            <button type="button" onClick={refresh} className="underline underline-offset-2">
+              Try again
+            </button>
+          </InlineNotice>
+        )}
+
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SegmentedTabs options={FILTERS} value={filter} onChange={setFilter} />
           <p className="text-[10.5px] text-slate-500">
@@ -121,7 +139,13 @@ export function NewsPage() {
 
         <div className="mt-5 grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
           <div>
-            {visible.length === 0 ? (
+            {loading ? (
+              <div className="space-y-2.5">
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <div key={index} className="h-32 animate-pulse rounded-2xl border border-white/[0.08] bg-white/[0.03]" />
+                ))}
+              </div>
+            ) : visible.length === 0 ? (
               <EmptyState
                 icon={<FileText className="h-5 w-5" />}
                 title="No updates in this view"
@@ -204,7 +228,7 @@ export function NewsPage() {
                 <Satellite className="h-4 w-4 text-sci-300" /> Mission shortcuts
               </p>
               <div className="mt-3 space-y-1.5">
-                {MISSIONS.slice(0, 5).map((mission) => (
+                {missions.slice(0, 5).map((mission) => (
                   <Link
                     key={mission.slug}
                     to={`/missions/${mission.slug}`}

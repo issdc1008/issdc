@@ -8,14 +8,16 @@ import {
   Database,
   FileText,
   Filter,
-  Settings2,
   Sparkles,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { NOTIFICATIONS, type NotificationKind } from "../../data/portal";
+import type { NotificationKind, PortalRole } from "../../data/portal";
+import { portalApi } from "../../lib/portalApi";
+import { useApiResource, useNotice } from "../../lib/hooks";
 import { formatDateTime } from "../../lib/site";
-import { DemoBanner, Panel, PortalPageHeader } from "../../components/portal/PortalUI";
+import { useSession } from "../../lib/useSession";
+import { Panel, PortalPageHeader, RecordNotice } from "../../components/portal/PortalUI";
 import { EmptyState, InlineNotice, SegmentedTabs, StatusPill } from "../../components/site/ui";
 import { cn } from "../../lib/utils";
 
@@ -29,10 +31,40 @@ const KIND_META: Record<NotificationKind, { icon: typeof Bell; label: string; cl
   system: { icon: Sparkles, label: "System", classes: "border-white/10 bg-white/[0.04] text-slate-300" },
 };
 
+const SOURCES_BY_ROLE: Record<PortalRole, [string, string][]> = {
+  student: [
+    ["My learning", "/portal/learning"],
+    ["Applications", "/portal/applications"],
+    ["GYAAN catalogue", "/gyaan"],
+    ["Events", "/events"],
+  ],
+  author: [
+    ["Author workspace", "/portal/author"],
+    ["Applications", "/portal/applications"],
+    ["VIGYAAN catalogue", "/vigyaan"],
+    ["Events", "/events"],
+  ],
+  scientist: [
+    ["Research workspace", "/portal/scientist"],
+    ["Applications", "/portal/applications"],
+    ["Research & collaboration", "/research"],
+    ["Events", "/events"],
+  ],
+  admin: [
+    ["Submission review", "/portal/submissions"],
+    ["Content management", "/portal/content"],
+    ["Applications", "/portal/applications"],
+    ["Administration", "/portal/admin"],
+  ],
+};
+
 export function NotificationsPage() {
+  const session = useSession();
+  const { data, loading, error, reload } = useApiResource(() => portalApi.notifications(), [session?.id]);
+  const { notice, tone, show, clear } = useNotice();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
-  const [items, setItems] = useState(NOTIFICATIONS);
-  const [preferences, setPreferences] = useState({ applications: true, data: true, publications: true, events: false });
+  const [busy, setBusy] = useState(false);
+  const items = data ?? [];
 
   const unread = items.filter((item) => item.unread).length;
   const visible = useMemo(
@@ -40,11 +72,30 @@ export function NotificationsPage() {
     [filter, items],
   );
 
-  const markAll = () => setItems((current) => current.map((item) => ({ ...item, unread: false })));
-  const toggleRead = (id: string) =>
-    setItems((current) =>
-      current.map((item) => (item.id === id ? { ...item, unread: !item.unread } : item)),
-    );
+  const markAll = async () => {
+    if (unread === 0) return;
+    setBusy(true);
+    try {
+      const result = await portalApi.markAllNotificationsRead();
+      show(`${result.updated} notification${result.updated === 1 ? "" : "s"} marked read.`);
+      reload();
+      window.dispatchEvent(new Event("issdc:notifications-changed"));
+    } catch (requestError) {
+      show(requestError instanceof Error ? requestError.message : "Notifications could not be updated.", "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const markRead = async (id: string) => {
+    try {
+      await portalApi.markNotificationRead(id);
+      reload();
+      window.dispatchEvent(new Event("issdc:notifications-changed"));
+    } catch (requestError) {
+      show(requestError instanceof Error ? requestError.message : "The notification could not be updated.", "error");
+    }
+  };
 
   return (
     <div>
@@ -56,11 +107,11 @@ export function NotificationsPage() {
             <span className="block text-teal-300">your attention.</span>
           </>
         }
-        description="Application updates, data approvals, publication decisions and sample event alerts in one place."
+        description="Application updates, data approvals, publication decisions and portal notices in one place."
         actions={
           <>
-            <button type="button" onClick={markAll} disabled={unread === 0} className="btn-primary py-2 text-[11.5px]">
-              <CheckCheck className="h-3.5 w-3.5" /> Mark all read
+            <button type="button" onClick={markAll} disabled={unread === 0 || busy} className="btn-primary py-2 text-[11.5px] disabled:opacity-50">
+              <CheckCheck className="h-3.5 w-3.5" /> {busy ? "Updating…" : "Mark all read"}
             </button>
             <Link to="/portal/applications" className="btn-ghost py-2 text-[11.5px]">
               Application tracking
@@ -75,9 +126,15 @@ export function NotificationsPage() {
         }
       />
 
-      <DemoBanner>
-        Notifications are sample records. Actions only update this browser session and are not synchronized anywhere.
-      </DemoBanner>
+      {notice && <RecordNotice message={notice} tone={tone} onDismiss={clear} />}
+      {error && (
+        <InlineNotice tone="warning" className="mb-4">
+          {error}{" "}
+          <button type="button" onClick={reload} className="underline underline-offset-2">
+            Try again
+          </button>
+        </InlineNotice>
+      )}
 
       <div className="grid gap-4 xl:grid-cols-[1.3fr_0.7fr]">
         <div>
@@ -89,20 +146,32 @@ export function NotificationsPage() {
           </div>
 
           <div className="mt-3 space-y-2">
-            {visible.length === 0 ? (
+            {loading ? (
+              <div className="space-y-2">
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <div key={index} className="h-28 animate-pulse rounded-2xl border border-white/[0.08] bg-white/[0.03]" />
+                ))}
+              </div>
+            ) : visible.length === 0 ? (
               <EmptyState
                 icon={<Bell className="h-5 w-5" />}
-                title="No unread notifications"
-                description="You are all caught up in this demo. Switch to All to review earlier updates."
+                title={filter === "Unread" ? "No unread notifications" : "No notifications yet"}
+                description={
+                  filter === "Unread"
+                    ? "You are all caught up. Switch to All to review earlier updates."
+                    : "Account updates will appear here as you use the portal."
+                }
                 action={
-                  <button type="button" className="btn-ghost py-2 text-[11px]" onClick={() => setFilter("All")}>
-                    View all notifications
-                  </button>
+                  filter === "Unread" ? (
+                    <button type="button" className="btn-ghost py-2 text-[11px]" onClick={() => setFilter("All")}>
+                      View all notifications
+                    </button>
+                  ) : undefined
                 }
               />
             ) : (
               visible.map((notification) => {
-                const meta = KIND_META[notification.kind];
+                const meta = KIND_META[notification.kind] ?? KIND_META.system;
                 const Icon = meta.icon;
                 return (
                   <div
@@ -139,19 +208,18 @@ export function NotificationsPage() {
                           >
                             Open <ArrowRight className="h-2.5 w-2.5" />
                           </Link>
-                          <button
-                            type="button"
-                            onClick={() => toggleRead(notification.id)}
-                            className="ml-auto text-[9px] text-slate-500 hover:text-slate-300"
-                          >
-                            Mark as {notification.unread ? "read" : "unread"}
-                          </button>
+                          {notification.unread && (
+                            <button
+                              type="button"
+                              onClick={() => markRead(notification.id)}
+                              className="ml-auto text-[9px] text-slate-500 hover:text-slate-300"
+                            >
+                              Mark as read
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>
-                    <span className="absolute right-3 top-3 font-mono text-[7.5px] uppercase tracking-[0.1em] text-amber-300/50">
-                      Sample
-                    </span>
                   </div>
                 );
               })
@@ -160,62 +228,9 @@ export function NotificationsPage() {
         </div>
 
         <div className="space-y-4">
-          <Panel title="Notification preferences" description="Concept settings, stored locally only">
-            <div className="space-y-2.5">
-              {[
-                ["applications", "Application updates", "Status changes and action-required alerts."],
-                ["data", "Data requests", "Approvals, processing updates and access changes."],
-                ["publications", "Publication decisions", "Review outcomes and revision requests."],
-                ["events", "Events & webinars", "Calendar reminders for sample sessions."],
-              ].map(([key, label, body]) => {
-                const id = key as keyof typeof preferences;
-                return (
-                  <label
-                    key={key}
-                    className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"
-                  >
-                    <span>
-                      <span className="block text-[10.5px] font-semibold text-slate-200">{label}</span>
-                      <span className="mt-0.5 block text-[9px] leading-relaxed text-slate-500">{body}</span>
-                    </span>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={preferences[id]}
-                      aria-label={label}
-                      onClick={() => setPreferences((current) => ({ ...current, [id]: !current[id] }))}
-                      className={cn(
-                        "relative mt-0.5 h-5 w-9 shrink-0 rounded-full border transition-colors",
-                        preferences[id]
-                          ? "border-teal-400/40 bg-teal-500/70"
-                          : "border-white/15 bg-white/[0.06]",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white transition-all",
-                          preferences[id] ? "left-[18px]" : "left-0.5 bg-slate-400",
-                        )}
-                      />
-                    </button>
-                  </label>
-                );
-              })}
-            </div>
-            <InlineNotice tone="info" className="mt-3" icon={<Settings2 className="h-3.5 w-3.5" />}>
-              Preferences are not persisted. They reset when the page is reloaded.
-            </InlineNotice>
-          </Panel>
-
-          <Panel title="Notification sources" description="Where concept alerts come from">
+          <Panel title="Notification sources" description="Where portal alerts come from">
             <div className="space-y-2">
-              {[
-                ["Applications", "/portal/applications"],
-                ["Data requests", "/portal/scientist"],
-                ["Publications", "/portal/author"],
-                ["Events", "/events"],
-                ["System", "/portal/admin"],
-              ].map(([label, to]) => (
+              {(session ? SOURCES_BY_ROLE[session.role] : SOURCES_BY_ROLE.student).map(([label, to]) => (
                 <Link
                   key={label}
                   to={to}
@@ -232,11 +247,11 @@ export function NotificationsPage() {
 
           <div className="rounded-2xl border border-teal-400/15 bg-teal-500/[0.06] p-4">
             <p className="flex items-center gap-2 text-[11px] font-semibold text-white">
-              <Bell className="h-3.5 w-3.5 text-teal-300" /> A note on real notifications
+              <Bell className="h-3.5 w-3.5 text-teal-300" /> How notifications work
             </p>
             <p className="mt-1 text-[9.5px] leading-relaxed text-slate-400">
-              A production ISSDC portal would require verified accounts, server-side events and a notification delivery
-              system. None of that is implemented here.
+              Alerts are created by portal actions such as applications, data requests and editorial decisions. Read
+              state is stored against your account.
             </p>
             <Link to="/contact" className="site-link-arrow mt-2 text-[10px]">
               Contact & help <ArrowRight className="h-3 w-3" />

@@ -1,4 +1,7 @@
-"""Answer generation: OpenAI Responses API with an offline extractive fallback."""
+"""Answer generation for Chat ISSDC.
+
+Production uses the local Qwen model exclusively (``LOCAL_LLM_ONLY=1``).
+"""
 
 from __future__ import annotations
 
@@ -9,9 +12,8 @@ from typing import AsyncIterator, Dict, List, Optional, Sequence
 
 from . import config
 from .prompts import build_instructions
-from .rag.embedder import SENTENCE_SPLIT_RE, tokenize, truncate
+from .rag.embedder import tokenize, truncate
 from .rag.retriever import RetrievalResult
-from .rag.store import SearchHit, definition_term
 from .local_llm import (
     generate_sync,
     model_available as _local_model_available,
@@ -70,11 +72,11 @@ class AnswerEngine:
 
     @property
     def mode(self) -> str:
-        if config.OPENAI_API_KEY:
+        if config.OPENAI_ENABLED:
             return "openai"
         if _local_model_available():
             return "local"
-        return "demo"
+        return "unavailable"
 
     @property
     def local_model_name(self) -> Optional[str]:
@@ -119,33 +121,35 @@ class AnswerEngine:
                 "model": self.local_model_name if self.mode == "local" else config.OPENAI_MODEL,
                 "usage": None,
             }
-        if not config.OPENAI_API_KEY:
-            if _local_model_available():
-                try:
-                    from starlette.concurrency import run_in_threadpool
+        if not config.OPENAI_ENABLED:
+            if not _local_model_available():
+                raise LLMError(
+                    "The local AI model is not available. Check LOCAL_MODEL_PATH and restart the backend."
+                )
+            try:
+                from starlette.concurrency import run_in_threadpool
 
-                    text = await run_in_threadpool(
-                        generate_sync, question, retrieval.context, history
-                    )
-                    text = clean_local_answer(
-                        text, retrieval.context, strict=retrieval.strict_grounding
-                    )
-                    text = sanitize_citations(text, len(retrieval.sources)).strip()
-                    if text:
-                        return {
-                            "answer": text,
-                            "mode": "local",
-                            "model": self.local_model_name,
-                            "usage": None,
-                        }
-                except Exception as exc:  # fall through to demo on any model failure
-                    print(f"[local-llm] generation failed ({exc}); using demo fallback")
-            return {
-                "answer": demo_answer(question, retrieval),
-                "mode": "demo",
-                "model": None,
-                "usage": None,
-            }
+                text = await run_in_threadpool(
+                    generate_sync, question, retrieval.context, history
+                )
+                text = clean_local_answer(
+                    text, retrieval.context, strict=retrieval.strict_grounding
+                )
+                text = sanitize_citations(text, len(retrieval.sources)).strip()
+                if text:
+                    return {
+                        "answer": text,
+                        "mode": "local",
+                        "model": self.local_model_name,
+                        "usage": None,
+                    }
+            except LLMError:
+                raise
+            except Exception as exc:
+                raise LLMError(
+                    "The local AI model could not generate an answer. Please try again."
+                ) from exc
+            raise LLMError("The local AI model returned an empty response. Please try again.")
 
         instructions = build_instructions(retrieval.context)
         input_messages = self._build_input(question, history)
@@ -193,44 +197,37 @@ class AnswerEngine:
                 yield chunk
                 await asyncio.sleep(0.004)
             return
-        if not config.OPENAI_API_KEY:
-            if _local_model_available():
-                # Real token streaming: the first words reach the browser in
-                # milliseconds instead of waiting for the whole answer.
-                loop = asyncio.get_event_loop()
-                queue: asyncio.Queue = asyncio.Queue()
-                sentinel = object()
+        if not config.OPENAI_ENABLED:
+            if not _local_model_available():
+                raise LLMError(
+                    "The local AI model is not available. Check LOCAL_MODEL_PATH and restart the backend."
+                )
+            # Real token streaming: the first words reach the browser in
+            # milliseconds instead of waiting for the whole answer.
+            loop = asyncio.get_event_loop()
+            queue: asyncio.Queue = asyncio.Queue()
+            sentinel = object()
 
-                def worker() -> None:
-                    try:
-                        for piece in stream_generate(question, retrieval.context, history):
-                            loop.call_soon_threadsafe(queue.put_nowait, piece)
-                    except Exception as exc:  # pragma: no cover - defensive
-                        loop.call_soon_threadsafe(queue.put_nowait, exc)
-                    finally:
-                        loop.call_soon_threadsafe(queue.put_nowait, sentinel)
+            def worker() -> None:
+                try:
+                    for piece in stream_generate(question, retrieval.context, history):
+                        loop.call_soon_threadsafe(queue.put_nowait, piece)
+                except Exception as exc:  # pragma: no cover - defensive
+                    loop.call_soon_threadsafe(queue.put_nowait, exc)
+                finally:
+                    loop.call_soon_threadsafe(queue.put_nowait, sentinel)
 
-                threading.Thread(target=worker, daemon=True).start()
+            threading.Thread(target=worker, daemon=True).start()
 
-                emitted = False
-                while True:
-                    item = await queue.get()
-                    if item is sentinel:
-                        break
-                    if isinstance(item, Exception):
-                        print(f"[local-llm] streaming failed ({item})")
-                        if not emitted:
-                            for chunk in _chunks(demo_answer(question, retrieval)):
-                                yield chunk
-                                await asyncio.sleep(0.012)
-                        return
-                    emitted = True
-                    yield item
-                return
-
-            for chunk in _chunks(demo_answer(question, retrieval)):
-                yield chunk
-                await asyncio.sleep(0.012)
+            while True:
+                item = await queue.get()
+                if item is sentinel:
+                    break
+                if isinstance(item, Exception):
+                    raise LLMError(
+                        "The local AI model could not generate an answer. Please try again."
+                    ) from item
+                yield item
             return
 
         instructions = build_instructions(retrieval.context)
@@ -279,7 +276,7 @@ class AnswerEngine:
         return "The AI service is temporarily unavailable. Please try again shortly."
 
 
-# --------------------------------------------------------------------------- demo
+# ------------------------------------------------------------------- grounding
 
 POLICY_TITLES = ("terms &", "terms and", "privacy policy", "copyright", "hyperlinking", "feedback")
 FLUFF_SENTENCE_ENDINGS = ("click here.", "click here", "access here.", "access here", "download.", "download")
@@ -663,179 +660,3 @@ def clean_local_answer(text: str, context: str = "", strict: bool = False) -> st
     if not cleaned or len(re.sub(r"\W", "", cleaned)) < 15:
         return NO_ANSWER
     return cleaned.strip()
-
-
-def _context_hits(retrieval: RetrievalResult) -> List[SearchHit]:
-    """Turn numbered web context blocks into SearchHits for the extractive fallback."""
-    hits: List[SearchHit] = []
-    for index, block in enumerate(retrieval.context.split("\n\n---\n\n")):
-        header, _, body = block.partition("\n")
-        if not body.strip():
-            continue
-        source = retrieval.sources[index] if index < len(retrieval.sources) else {}
-        hits.append(
-            SearchHit(
-                chunk={
-                    "text": body.strip(),
-                    "title": source.get("title", header),
-                    "url": source.get("url", ""),
-                    "doc_type": "web",
-                    "chunk_index": 0,
-                },
-                score=0.5,
-            )
-        )
-    return hits
-
-
-def _sentence_candidates(question: str, retrieval: RetrievalResult) -> List[tuple[float, int, str]]:
-    """Rank individual sentences so demo answers lead with the definition/overview."""
-    q_terms = set(tokenize(retrieval.query or question))
-    term = definition_term(question)
-    candidates: List[tuple[float, int, str]] = []
-    seen: set[str] = set()
-
-    for hit in retrieval.hits:
-        chunk = hit.chunk
-        title = chunk.get("title", "").lower()
-        if any(policy in title for policy in POLICY_TITLES):
-            continue
-        source_number = next(
-            (n for n, source in enumerate(retrieval.sources, start=1) if source["url"] == chunk.get("url")),
-            0,
-        )
-        doc_type = (chunk.get("doc_type") or "page").lower()
-        for position, sentence in enumerate(SENTENCE_SPLIT_RE.split(chunk.get("text", ""))):
-            sentence = " ".join(sentence.split()).strip()
-            if len(sentence) < 45 or len(sentence) > 650:
-                continue
-            lowered = sentence.lower()
-            if lowered.endswith(FLUFF_SENTENCE_ENDINGS) or "click here" in lowered:
-                continue
-            if "brochure released" in lowered or "is available here" in lowered:
-                continue
-            key = re.sub(r"\W+", " ", lowered)[:110]
-            if key in seen:
-                continue
-            seen.add(key)
-
-            score = 1.6 * len(q_terms & set(tokenize(sentence))) + 2.0 * hit.score
-            if term and re.search(
-                rf"\b{re.escape(term)}\b[^\w]{{0,3}}(?:is|was|refers to|stands for)",
-                lowered,
-            ):
-                score += 2.5
-            if 80 <= len(sentence) <= 340:
-                score += 0.4
-            if position == 0:
-                score += 0.8
-            elif position == 1:
-                score += 0.35
-            if doc_type == "page" and chunk.get("chunk_index", 0) == 0:
-                score += 0.8
-            if doc_type == "pdf":
-                score -= 0.4
-            if lowered.startswith(("download", "click", "access", "view", "read ")):
-                score -= 1.0
-            if "brochure released" in lowered or "is available here" in lowered:
-                score -= 2.4
-            if "objective" in lowered[:40] and (re.search(r"\b\d+\.[a-z]?\b", sentence) or len(sentence) > 170):
-                score -= 1.6
-            if re.match(r"^\s*\d+\.[a-z]?\s", sentence, flags=re.IGNORECASE) and len(sentence) > 150:
-                score -= 1.8
-            if sentence.count(";") >= 2 and len(sentence) > 260:
-                score -= 0.8
-            sentence = re.sub(r"^[-•*]\s*", "", sentence).strip()
-            candidates.append((score, source_number, sentence))
-
-    candidates.sort(key=lambda item: item[0], reverse=True)
-    return candidates
-
-
-def demo_answer(question: str, retrieval: RetrievalResult) -> str:
-    """Extractive fallback used only when the local model cannot generate text.
-
-    This is deliberately source-driven (not a bank of canned answers). It works
-    with both official knowledge-base blocks and web blocks, and it is only a
-    safety net for the real model.
-    """
-    stripped = question.strip()
-    lowered = stripped.lower()
-
-    if _is_greeting(stripped):
-        return (
-            "Hello! I'm Chat ISSDC. I can answer questions about "
-            "ISSDC, ISRO missions, space science, and general topics, and I search "
-            "the web when current information is needed. What would you like to know?"
-        )
-    if lowered in THANKS or any(lowered.startswith(word) for word in ("thank", "thanks")):
-        return "You're welcome! Ask me anything else, whenever you're ready."
-    if any(phrase in lowered for phrase in CAPABILITY_PHRASES):
-        return (
-            "I can help you with:\n\n"
-            "- ISSDC portal features, navigation, and data access (PRADAN / ISDA)\n"
-            "- ISRO missions, payloads, and space-science questions\n"
-            "- General knowledge and current information from live web sources\n\n"
-            "Ask a question and I'll look it up."
-        )
-
-    if not retrieval.sources:
-        return NO_ANSWER
-
-    working = retrieval
-    if not retrieval.hits and retrieval.context:
-        working = RetrievalResult(
-            query=retrieval.query,
-            hits=_context_hits(retrieval),
-            context=retrieval.context,
-            sources=retrieval.sources,
-        )
-
-    candidates = _sentence_candidates(question, working)
-    selected: List[tuple[float, int, str]] = []
-    used_sources: set[int] = set()
-    used_keys: set[str] = set()
-    for cand in candidates:
-        _, source_number, sentence = cand
-        key = re.sub(r"\W+", " ", sentence.lower())[:90]
-        if key in used_keys:
-            continue
-        # For overview/list questions, prefer covering multiple sources/missions.
-        if "mission" in question.lower() and source_number in used_sources and len(selected) < 2:
-            continue
-        selected.append(cand)
-        used_sources.add(source_number)
-        used_keys.add(key)
-        if len(selected) >= 3:
-            break
-    if len(selected) < 3:
-        for cand in candidates:
-            _, source_number, sentence = cand
-            key = re.sub(r"\W+", " ", sentence.lower())[:90]
-            if key in used_keys:
-                continue
-            selected.append(cand)
-            used_sources.add(source_number)
-            used_keys.add(key)
-            if len(selected) >= 3:
-                break
-    if not selected:
-        selected = [
-            (0.0, index, truncate(source.get("snippet", ""), 320))
-            for index, source in enumerate(retrieval.sources[:3], start=1)
-        ]
-
-    lines: List[str] = []
-    for _, source_number, sentence in selected:
-        sentence = re.sub(r"\s*\[\d{1,2}\]", "", sentence).strip()
-        if sentence and source_number:
-            lines.append(f"- {sentence} [{source_number}]")
-    if not lines:
-        return NO_ANSWER
-
-    intro = (
-        "Here is what the sources I found say:"
-        if retrieval.web_used
-        else "Here is what the available sources say:"
-    )
-    return intro + "\n\n" + "\n".join(lines)

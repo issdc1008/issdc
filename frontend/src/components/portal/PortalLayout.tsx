@@ -5,6 +5,7 @@ import {
   BookOpen,
   Bot,
   ChevronRight,
+  FileCheck2,
   FileStack,
   GraduationCap,
   LayoutDashboard,
@@ -17,26 +18,28 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { ROLE_LABELS } from "../../lib/site";
-import { useDemoSession } from "../../lib/useDemoSession";
+import { useSession } from "../../lib/useSession";
 import { signOut as requestSignOut } from "../../lib/auth";
 import { setSessionUser } from "../../lib/sessionStore";
-import { NOTIFICATIONS, type PortalRole } from "../../data/portal";
+import { portalApi } from "../../lib/portalApi";
+import { useApiResource } from "../../lib/hooks";
+import type { PortalRole } from "../../data/portal";
 import { cn } from "../../lib/utils";
 import { GlobalSearch } from "../site/GlobalSearch";
 import { ThemeToggle } from "../ThemeToggle";
 
 const NAV_GROUPS: {
   label: string;
-  items: { label: string; to: string; icon: typeof LayoutDashboard; badge?: string; role?: PortalRole }[];
+  items: { label: string; to: string; icon: typeof LayoutDashboard; badged?: boolean; role?: PortalRole }[];
 }[] = [
   {
     label: "Overview",
     items: [
       { label: "Portal home", to: "/portal", icon: LayoutDashboard },
-      { label: "Notifications", to: "/portal/notifications", icon: Bell, badge: String(NOTIFICATIONS.filter((n) => n.unread).length) },
+      { label: "Notifications", to: "/portal/notifications", icon: Bell, badged: true },
     ],
   },
   {
@@ -51,7 +54,9 @@ const NAV_GROUPS: {
   {
     label: "Workspace",
     items: [
+      { label: "My learning", to: "/portal/learning", icon: GraduationCap, role: "student" },
       { label: "Application tracking", to: "/portal/applications", icon: Search },
+      { label: "Submission review", to: "/portal/submissions", icon: FileCheck2, role: "admin" },
       { label: "Content management", to: "/portal/content", icon: FileStack, role: "admin" },
       { label: "Virtual assistant", to: "/portal/assistant", icon: Bot },
     ],
@@ -61,11 +66,13 @@ const NAV_GROUPS: {
 const TITLES: Record<string, string> = {
   "/portal": "Portal overview",
   "/portal/student": "Student dashboard",
+  "/portal/learning": "My learning",
   "/portal/author": "Author dashboard",
   "/portal/scientist": "Scientist collaboration",
   "/portal/admin": "Administration",
   "/portal/applications": "Application tracking",
   "/portal/notifications": "Notification centre",
+  "/portal/submissions": "Submission review",
   "/portal/content": "Content management",
   "/portal/assistant": "Virtual assistant",
 };
@@ -73,13 +80,17 @@ const TITLES: Record<string, string> = {
 function PortalNav({
   onNavigate,
   sessionRole,
+  unread,
 }: {
   onNavigate?: () => void;
   sessionRole: PortalRole | null;
+  unread: number;
 }) {
   const visibleGroups = NAV_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => !sessionRole || !item.role || item.role === sessionRole),
+    items: group.items.filter((item) =>
+      sessionRole ? !item.role || item.role === sessionRole : !item.role,
+    ),
   }));
 
   return (
@@ -102,9 +113,9 @@ function PortalNav({
                 >
                   <Icon className="h-4 w-4 shrink-0" />
                   <span className="flex-1">{item.label}</span>
-                  {item.badge && (
+                  {item.badged && unread > 0 && (
                     <span className="rounded-full bg-teal-400/15 px-1.5 py-0.5 font-mono text-[8px] text-teal-200">
-                      {item.badge}
+                      {unread}
                     </span>
                   )}
                 </NavLink>
@@ -120,10 +131,22 @@ function PortalNav({
 export function PortalLayout() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const session = useDemoSession();
+  const session = useSession();
   const location = useLocation();
   const navigate = useNavigate();
   const reduce = useReducedMotion();
+
+  const { data: summary, reload: reloadSummary } = useApiResource(
+    () => (session ? portalApi.summary() : Promise.resolve(null)),
+    [session?.id],
+  );
+  const unread = summary?.unread ?? 0;
+
+  useEffect(() => {
+    const refresh = () => reloadSummary();
+    window.addEventListener("issdc:notifications-changed", refresh);
+    return () => window.removeEventListener("issdc:notifications-changed", refresh);
+  }, [reloadSummary]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
@@ -141,7 +164,9 @@ export function PortalLayout() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const title = TITLES[location.pathname] ?? "Portal";
+  const title =
+    TITLES[location.pathname] ??
+    (location.pathname.startsWith("/portal/learning/certificates/") ? "Certificate" : "Portal");
 
   const signOut = async () => {
     await requestSignOut();
@@ -160,7 +185,7 @@ export function PortalLayout() {
       </Link>
 
       <div className="mt-4 flex-1 overflow-y-auto">
-        <PortalNav sessionRole={session?.role ?? null} />
+        <PortalNav sessionRole={session?.role ?? null} unread={unread} />
       </div>
 
       <div className="mt-4 space-y-2 border-t border-white/[0.07] pt-4">
@@ -169,7 +194,7 @@ export function PortalLayout() {
             <ShieldCheck className="h-3 w-3" /> Secure session
           </p>
           <p className="mt-1 text-[9.5px] leading-relaxed text-slate-500">
-            Sign-in is verified by the server. Portal records and workflows remain illustrative.
+            Sign-in, applications, submissions and content changes are stored on the server.
           </p>
         </div>
         <Link
@@ -227,7 +252,11 @@ export function PortalLayout() {
                 aria-label="Notifications"
               >
                 <Bell className="h-4 w-4" />
-                <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-teal-400" />
+                {unread > 0 && (
+                  <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-teal-500 px-1 font-mono text-[8px] font-bold text-navy-950">
+                    {unread > 9 ? "9+" : unread}
+                  </span>
+                )}
               </Link>
 
               <div className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.025] py-1 pl-1 pr-2">
@@ -246,11 +275,12 @@ export function PortalLayout() {
                   <button
                     type="button"
                     onClick={signOut}
-                    className="grid h-6 w-6 place-items-center rounded text-slate-500 hover:bg-white/10 hover:text-white"
+                    className="flex items-center gap-1 rounded px-1 py-1 text-[8.5px] font-medium text-slate-400 transition-colors hover:bg-white/10 hover:text-white sm:px-1.5"
                     aria-label="Sign out"
                     title="Sign out"
                   >
                     <LogOut className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Sign out</span>
                   </button>
                 ) : (
                   <Link
@@ -281,7 +311,7 @@ export function PortalLayout() {
             )}
 
             <footer className="mt-8 flex flex-col gap-2 border-t border-white/[0.07] pt-4 text-[9.5px] text-slate-600 sm:flex-row sm:items-center sm:justify-between">
-              <p>ISSDC portal concept · server-verified sessions · illustrative records</p>
+              <p>ISSDC portal · server-verified sessions · database-backed workspaces</p>
               <Link to="/contact" className="flex items-center gap-1 hover:text-slate-400">
                 Contact & help <ChevronRight className="h-3 w-3" />
               </Link>
@@ -328,8 +358,4 @@ export function PortalLayout() {
       <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   );
-}
-
-export function PortalShell({ children }: { children: ReactNode }) {
-  return <div>{children}</div>;
 }

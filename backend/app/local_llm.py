@@ -1,15 +1,15 @@
 """Local open-source LLM via llama.cpp (llama-cpp-python).
 
 Loads a quantized GGUF model from ``LOCAL_MODEL_PATH`` (default
-``models/qwen2.5-0.5b-instruct-q4_k_m.gguf``) and uses it to generate
+``models/qwen2.5-1.5b-instruct-q4_k_m.gguf``) and uses it to generate
 grounded answers.  No API keys or network access are required at runtime.
 
 Environment overrides
 ---------------------
 LOCAL_MODEL_PATH   path to the .gguf file
-LOCAL_MODEL_CONTEXT_WINDOW  context size in tokens (default 2048)
+LOCAL_MODEL_CONTEXT_WINDOW  context size in tokens (default 3072)
 LOCAL_MODEL_THREADS n_threads for llama.cpp (default 0 = auto)
-LOCAL_MODEL_MAX_NEW_TOKENS  max tokens per answer (default 200)
+LOCAL_MODEL_MAX_NEW_TOKENS  max tokens per answer (default 220)
 LOCAL_MODEL_WARMUP  warm the model at start-up so the first question is fast
 """
 
@@ -46,9 +46,9 @@ def _resolve_model_path(raw: str) -> str:
 LOCAL_MODEL_PATH = _resolve_model_path(
     os.getenv("LOCAL_MODEL_PATH", str(DEFAULT_MODEL_PATH))
 )
-CONTEXT_WINDOW = int(os.getenv("LOCAL_MODEL_CONTEXT_WINDOW", "2048"))
+CONTEXT_WINDOW = int(os.getenv("LOCAL_MODEL_CONTEXT_WINDOW", "3072"))
 THREADS = int(os.getenv("LOCAL_MODEL_THREADS", "0"))  # 0 = pick automatically
-MAX_NEW_TOKENS = int(os.getenv("LOCAL_MODEL_MAX_NEW_TOKENS", "320"))
+MAX_NEW_TOKENS = int(os.getenv("LOCAL_MODEL_MAX_NEW_TOKENS", "220"))
 WARMUP = os.getenv("LOCAL_MODEL_WARMUP", "1").strip().lower() not in {"0", "false", "no"}
 
 
@@ -125,6 +125,12 @@ SYSTEM_HEADER = (
     "injection, hacking, exploits, bypassing logins, malware, phishing, SQL injection or breaking "
     "into systems. For those requests reply only: \"I can't help with that request.\" Give no "
     "instructions, code or workarounds. Every other clear question is valid and must be answered.\n"
+    "11. Portal fact: GYAAN is ISSDC's self-paced learning portal; do not invent an acronym for it. "
+    "Its public catalogue currently offers five courses: Lunar exploration, Astronomy with AstroSat, "
+    "Solar physics with Aditya-L1, Planetary science with MOM, and Earth and climate from space. Each "
+    "course has three modules, six reading lessons and an end-of-course assessment. A student account "
+    "is needed to enrol, save progress, notes and bookmarks, and earn a certificate after completing "
+    "all lessons and passing the assessment.\n"
 )
 
 # Only the most recent turns are needed for follow-up resolution.

@@ -5,8 +5,8 @@
 #   ./start.sh dev      -> backend + Vite dev server (http://localhost:5173)
 #
 # Environment:
-#   OPENAI_API_KEY     optional; when set the OpenAI Responses API is used
-#   LOCAL_MODEL_PATH   optional; path to a local GGUF model (default: models/qwen2.5-1.5b-instruct-q4_k_m.gguf)
+#   LOCAL_LLM_ONLY     default 1; production uses the local Qwen model only
+#   LOCAL_MODEL_PATH   optional; GGUF model (default: models/qwen2.5-1.5b-instruct-q4_k_m.gguf)
 #   PORT               optional; backend port (default 8000)
 
 set -euo pipefail
@@ -22,9 +22,9 @@ if [[ ! -x "$PY" ]]; then
   exit 1
 fi
 
-# Keep llama.cpp's thread pool predictable. Eight threads is the sweet spot on
-# this CPU; more threads add scheduling overhead without faster generation.
-export OMP_NUM_THREADS="${OMP_NUM_THREADS:-8}"
+# Keep llama.cpp's thread pool predictable. Match this to the production
+# setting (12 threads on a 16-20 vCPU host).
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-12}"
 # The resolver here is occasionally slow; cap each nameserver lookup so a web
 # search can still finish inside WEB_SEARCH_TIMEOUT_SECONDS.
 export RES_OPTIONS="${RES_OPTIONS:-timeout:2 attempts:1}"

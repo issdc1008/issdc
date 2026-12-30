@@ -1,26 +1,67 @@
 import { ArrowRight, ArrowUpRight, CornerDownLeft, Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { searchRecords, type SearchGroup } from "../data/search";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { searchRecords, type SearchGroup, type SearchRecord } from "../data/search";
 import { EmptyState, PageHero, StatusPill } from "../components/site/ui";
 
-const GROUPS: SearchGroup[] = ["Missions", "Updates", "Documents", "Publications", "Pages", "Events", "Portal"];
+const GROUPS: SearchGroup[] = [
+  "Missions",
+  "Learning",
+  "News",
+  "Documents",
+  "Publications",
+  "Pages",
+  "Events",
+  "Portal",
+];
 
 const SUGGESTIONS = ["Chandrayaan", "AstroSat", "PRADAN", "Aditya-L1", "data guide", "XPoSat", "student portal"];
 
 export function SearchPage() {
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const initial = params.get("q") ?? "";
   const [query, setQuery] = useState(initial);
   const [active, setActive] = useState(0);
+  const [results, setResults] = useState<SearchRecord[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const results = useMemo(() => searchRecords(query, 60), [query]);
   const grouped = useMemo(() => {
     return GROUPS.map((group) => ({ group, items: results.filter((record) => record.group === group) })).filter(
       (entry) => entry.items.length > 0,
     );
   }, [results]);
+
+  useEffect(() => {
+    const term = query.trim();
+    if (term.length < 2) {
+      setResults([]);
+      setSearching(false);
+      setSearchError("");
+      return;
+    }
+    let activeRequest = true;
+    setSearching(true);
+    setSearchError("");
+    const timer = window.setTimeout(() => {
+      searchRecords(term, 60)
+        .then((records) => {
+          if (activeRequest) setResults(records);
+        })
+        .catch((error: Error) => {
+          if (activeRequest) setSearchError(error.message || "Search is temporarily unavailable.");
+        })
+        .finally(() => {
+          if (activeRequest) setSearching(false);
+        });
+    }, 180);
+    return () => {
+      activeRequest = false;
+      window.clearTimeout(timer);
+    };
+  }, [query]);
 
   useEffect(() => {
     setQuery(params.get("q") ?? "");
@@ -37,7 +78,7 @@ export function SearchPage() {
     if (external) {
       window.open(href, "_blank", "noopener,noreferrer");
     } else {
-      window.location.hash = `#${href}`;
+      navigate(href);
     }
   };
 
@@ -45,7 +86,7 @@ export function SearchPage() {
     <div>
       <PageHero
         eyebrow="Search"
-        title="Search the whole concept portal"
+        title="Search the whole portal"
         description={
           <p>
             Search missions, updates, official documents, publications, events and portal pages from one place.
@@ -111,10 +152,16 @@ export function SearchPage() {
               <SlidersHorizontal className="mx-auto h-7 w-7 text-slate-600" />
               <p className="mt-3 font-site text-[16px] font-semibold text-white">Start typing to search</p>
               <p className="mx-auto mt-1 max-w-md text-[11.5px] leading-relaxed text-slate-500">
-                Results include page content, mission summaries, document titles, publications and sample portal
-                destinations.
+                Results include page content, mission summaries, announcements, document titles, publications and
+                portal destinations.
               </p>
             </div>
+          ) : searchError ? (
+            <EmptyState
+              icon={<Search className="h-5 w-5" />}
+              title="Search could not be completed"
+              description={searchError}
+            />
           ) : results.length === 0 ? (
             <EmptyState
               icon={<Search className="h-5 w-5" />}
@@ -130,6 +177,7 @@ export function SearchPage() {
             <div>
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[11px] text-slate-500">
+                  {searching && "Searching… "}
                   <span className="font-semibold text-slate-200">{results.length}</span> results for{" "}
                   <span className="text-slate-300">“{query.trim()}”</span>
                 </p>

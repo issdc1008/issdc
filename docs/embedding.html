@@ -1,14 +1,14 @@
 <!doctype html>
 <!--
-  Minimal example of embedding the ISSDC Virtual Assistant into an existing page.
-  Serve the built app at a URL (e.g. http://127.0.0.1:8000) then open this file
-  or copy the snippet into your site. No server-side changes required.
+  Example of embedding Chat ISSDC into an existing page.
+  Serve the built portal (for example through Nginx at https://issdc.example.org),
+  then point the iframe at the deployed origin. No server-side changes required.
 -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ISSDC Assistant — embed demo</title>
+    <title>ISSDC Assistant — embedding example</title>
     <style>
       body { font-family: system-ui, sans-serif; margin: 0; padding: 2rem; background: #eef1f6; }
       h1 { font-size: 1.25rem; }
@@ -22,19 +22,17 @@
     </style>
   </head>
   <body>
-    <h1>Your mission page would look like this</h1>
+    <h1>Embedding Chat ISSDC</h1>
     <p class="hint">
-      This page simulates a page on the ISSDC portal. The chat assistant is embedded in
-      the bottom-right corner via a transparent iframe — change the <code>src</code> to your
-      hosted instance. For a floating launcher without an always-visible panel, point the
-      iframe's <code>src</code> at <code>/?embed=widget</code> (see docs or ask in the README)
-      or use a script that toggles the iframe on demand.
+      The portal is embedded in the bottom-right corner through a transparent iframe.
+      Change the <code>src</code> below to the public origin of your deployment. Visitors
+      can open Chat ISSDC from the floating assistant button on the embedded page.
     </p>
 
     <!-- Embed snippet -->
     <iframe
       id="issdc-va"
-      src="http://127.0.0.1:8000/"
+      src="https://issdc.example.org/"
       title="ISSDC Virtual Assistant"
       loading="lazy"
     ></iframe>

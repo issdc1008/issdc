@@ -1,0 +1,1625 @@
+{
+  "generated_at": "2026-12-15",
+  "source": "Curated from official ISSDC/ISRO mission pages and documents",
+  "courses": [
+    {
+      "slug": "lunar-exploration",
+      "title": "Lunar exploration",
+      "subtitle": "From lunar mapping to surface science",
+      "description": "Follow India's lunar programme from Chandrayaan-1's orbital mapping to Chandrayaan-3's landing and in-situ experiments. Learn how orbiters, impactors, landers and rovers build one scientific picture of the Moon.",
+      "level": "Foundation",
+      "duration": "1h 39m",
+      "category": "Lunar science",
+      "accent": "teal",
+      "image": "/issdc/images/ch3/ch3_payload.jpg",
+      "outcomes": [
+        "Explain why the Moon preserves a long record of Solar System history.",
+        "Describe the scientific goals of Chandrayaan-1, Chandrayaan-2 and Chandrayaan-3.",
+        "Connect mission instruments to the kinds of lunar data they produce.",
+        "Find lunar data products and official documents in the ISSDC archive."
+      ],
+      "prerequisites": [
+        "Curiosity about planetary science and space exploration.",
+        "No prior mission experience is required."
+      ],
+      "missionSlugs": [
+        "chandrayaan-1",
+        "chandrayaan-2",
+        "chandrayaan-3"
+      ],
+      "featured": true,
+      "modules": [
+        {
+          "slug": "why-the-moon",
+          "title": "Why the Moon?",
+          "summary": "Start with the science questions that make the Moon a natural laboratory.",
+          "lessons": [
+            {
+              "slug": "moon-scientific-archive",
+              "title": "The Moon as a scientific archive",
+              "summary": "Why an airless, geologically quiet world is one of the best records of the early Solar System.",
+              "kind": "Reading",
+              "durationMinutes": 15,
+              "sections": [
+                {
+                  "heading": "A surface that remembers",
+                  "body": [
+                    "The Moon has almost no atmosphere and no flowing water. Without weather, rivers or plate tectonics, impact craters, lava plains and layers of regolith remain visible for very long periods.",
+                    "That makes the lunar surface a preserved record of impacts, volcanic activity and space weathering. Reading that record helps scientists understand how rocky worlds formed and changed."
+                  ]
+                },
+                {
+                  "heading": "Reading the record from orbit and from the surface",
+                  "body": [
+                    "Orbiters map topography, reflected light and mineral signatures across the whole Moon. Landed missions add ground truth: they measure the surface directly and help calibrate what orbiters see from far away.",
+                    "India's lunar programme follows this logic. Chandrayaan-1 mapped the Moon from orbit, the Moon Impact Probe measured the environment during descent, and Chandrayaan-2 and Chandrayaan-3 added orbiters, a lander and a rover."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "The Moon preserves ancient surface processes that are erased on Earth.",
+                "Remote sensing maps composition and topography; landed instruments provide ground truth.",
+                "Orbital and surface measurements are strongest when used together."
+              ],
+              "resources": [
+                {
+                  "label": "ISSDC Chandrayaan-1 mission page",
+                  "url": "https://www.issdc.gov.in/chandrayaan1.html"
+                },
+                {
+                  "label": "Chandrayaan-1 mission brochure",
+                  "url": "https://www.issdc.gov.in/docs/ch1/Chandrayaan-1.pdf"
+                }
+              ]
+            },
+            {
+              "slug": "india-lunar-programme",
+              "title": "India's lunar programme",
+              "summary": "A short history of Chandrayaan-1, Chandrayaan-2 and Chandrayaan-3, and why the south polar region matters.",
+              "kind": "Reading",
+              "durationMinutes": 14,
+              "sections": [
+                {
+                  "heading": "Three missions, one arc",
+                  "body": [
+                    "Chandrayaan-1 launched in 2008 as an orbiter mission and released the Moon Impact Probe. Chandrayaan-2, launched in 2019, combined an orbiter with the Vikram lander and Pragyan rover; the orbiter continues to return data.",
+                    "Chandrayaan-3 built on those lessons and achieved a soft landing near the lunar south polar region in August 2023. Its Vikram lander and Pragyan rover carried a new set of surface experiments."
+                  ]
+                },
+                {
+                  "heading": "Why the south polar region?",
+                  "body": [
+                    "The lunar poles contain permanently shadowed regions where water ice may be stable. They also have complex terrain and extreme lighting conditions, which makes them scientifically important and technically demanding.",
+                    "Orbital data helps scientists and engineers understand the terrain, illumination and composition before a landing site is selected. Surface measurements then test those remote-sensing interpretations."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Chandrayaan-1 was an orbiter mission with an impactor.",
+                "Chandrayaan-2 combined an orbiter, lander and rover.",
+                "Chandrayaan-3 achieved a soft landing and deployed a rover."
+              ],
+              "resources": [
+                {
+                  "label": "Chandrayaan-2 mission overview",
+                  "url": "https://www.issdc.gov.in/chandrayaan2.html"
+                },
+                {
+                  "label": "Chandrayaan-3 mission page",
+                  "url": "https://www.issdc.gov.in/chandrayaan3.html"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "chandrayaan-1",
+          "title": "Chandrayaan-1: mapping the Moon",
+          "summary": "See how India's first lunar mission turned the Moon into a global remote-sensing target.",
+          "lessons": [
+            {
+              "slug": "orbital-mapping-mineralogy",
+              "title": "Orbital mapping and mineralogy",
+              "summary": "How imagers, spectrometers and radar revealed the Moon's surface composition and structure.",
+              "kind": "Reading",
+              "durationMinutes": 18,
+              "sections": [
+                {
+                  "heading": "Instruments that map a world",
+                  "body": [
+                    "Chandrayaan-1 carried cameras and spectrometers that measured the Moon at different wavelengths. Visible and near-infrared spectra reveal minerals; radar probes the surface and subsurface; laser and stereo measurements build topography.",
+                    "Each instrument answers a different question. A camera shows shape and texture, a spectrometer identifies composition, and radar can sense roughness and buried structure."
+                  ]
+                },
+                {
+                  "heading": "From spectra to minerals",
+                  "body": [
+                    "Minerals absorb and reflect light in characteristic ways. By comparing measured spectra with laboratory reference spectra, scientists map the distribution of iron-bearing minerals, pyroxene and olivine across the lunar surface.",
+                    "These maps help reconstruct the Moon's volcanic and impact history and identify places where future missions should look more closely."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Different instruments measure shape, composition and subsurface structure.",
+                "Spectra link reflected light to minerals on the surface.",
+                "Mineral maps help reconstruct lunar volcanic and impact history."
+              ],
+              "resources": [
+                {
+                  "label": "Chandrayaan-1 payloads",
+                  "url": "https://www.issdc.gov.in/docs/ch1/chandrayaan1_payload.pdf"
+                },
+                {
+                  "label": "Chandrayaan-1 data browser",
+                  "url": "https://webapps.issdc.gov.in/CHBrowse/index.jsp"
+                }
+              ]
+            },
+            {
+              "slug": "moon-impact-probe",
+              "title": "The Moon Impact Probe",
+              "summary": "What a deliberate impact can measure during the final minutes of descent.",
+              "kind": "Reading",
+              "durationMinutes": 14,
+              "sections": [
+                {
+                  "heading": "A probe designed to make an impact",
+                  "body": [
+                    "The Moon Impact Probe was released from Chandrayaan-1 and struck the lunar surface near the south polar region. During descent it operated a mass spectrometer, a video imaging system and other sensors.",
+                    "The probe provided in-situ measurements of the tenuous lunar environment and demonstrated technologies relevant to future landing missions."
+                  ]
+                },
+                {
+                  "heading": "Why impactors are useful",
+                  "body": [
+                    "An impactor can sample the atmosphere and surface environment at lower altitudes than a stable orbiter. It can also test navigation, communication and instrument operation during a controlled descent.",
+                    "The measurements are brief, but they add a valuable bridge between orbital remote sensing and later landed missions."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "The Moon Impact Probe was released by Chandrayaan-1.",
+                "It measured the lunar environment during descent.",
+                "Impactors bridge orbital observations and landed measurements."
+              ],
+              "resources": [
+                {
+                  "label": "Chandrayaan-1 mission brochure",
+                  "url": "https://www.issdc.gov.in/docs/ch1/Chandrayaan-1.pdf"
+                },
+                {
+                  "label": "ISSDC Chandrayaan-1 page",
+                  "url": "https://www.issdc.gov.in/chandrayaan1.html"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "chandrayaan-2-and-3",
+          "title": "Chandrayaan-2 and Chandrayaan-3: from orbit to surface",
+          "summary": "Compare an orbiting science platform with a landed mission that measures the Moon directly.",
+          "lessons": [
+            {
+              "slug": "chandrayaan-2-orbiter-lander-rover",
+              "title": "Chandrayaan-2: orbiter, lander and rover",
+              "summary": "How one mission combined global remote sensing with an attempt to operate on the surface.",
+              "kind": "Reading",
+              "durationMinutes": 18,
+              "sections": [
+                {
+                  "heading": "The orbiter continues to deliver",
+                  "body": [
+                    "The Chandrayaan-2 orbiter carries high-resolution cameras, spectrometers and radar. It studies the Moon's surface, mineralogy, water and exosphere, and it continues to provide context for later missions.",
+                    "Its high-resolution images are especially useful for terrain analysis and for planning future landing sites."
+                  ]
+                },
+                {
+                  "heading": "A lander and rover payload suite",
+                  "body": [
+                    "The Vikram lander and Pragyan rover carried instruments to study the lunar surface and environment. Although the 2019 landing attempt was not successful, the mission's orbiter and its data remain scientifically important.",
+                    "The mission demonstrated how orbiters and surface elements can be designed as one system, with each component supporting the other."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "The Chandrayaan-2 orbiter is a long-lived science platform.",
+                "High-resolution imaging supports terrain and landing-site studies.",
+                "Orbiter and surface elements are designed to work together."
+              ],
+              "resources": [
+                {
+                  "label": "Chandrayaan-2 payload and science handbook",
+                  "url": "https://www.issdc.gov.in/docs/ch2/hand_book_-_payloads_data_and_science.pdf"
+                },
+                {
+                  "label": "Chandrayaan-2 data on PRADAN",
+                  "url": "https://pradan.issdc.gov.in/ch2"
+                }
+              ]
+            },
+            {
+              "slug": "chandrayaan-3-landing-surface-science",
+              "title": "Chandrayaan-3: landing and surface science",
+              "summary": "What the Vikram lander and Pragyan rover measured after the 2023 soft landing.",
+              "kind": "Reading",
+              "durationMinutes": 20,
+              "sections": [
+                {
+                  "heading": "A soft landing near the south pole",
+                  "body": [
+                    "Chandrayaan-3 achieved a soft landing in the lunar south polar region on 23 August 2023. The Vikram lander and Pragyan rover then began a surface science campaign.",
+                    "The landing demonstrated precision navigation, hazard avoidance and safe surface operations in a difficult environment."
+                  ]
+                },
+                {
+                  "heading": "Experiments on the surface",
+                  "body": [
+                    "The mission studied surface temperature, seismic activity, plasma conditions and elemental composition. The rover used spectroscopic techniques to identify elements in the regolith, while the lander measured the local environment.",
+                    "These measurements provide ground truth for orbital maps and help scientists understand the physical conditions future explorers will encounter."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Chandrayaan-3 landed in the lunar south polar region in 2023.",
+                "The lander and rover studied temperature, seismicity, plasma and composition.",
+                "Surface measurements calibrate and extend orbital remote sensing."
+              ],
+              "resources": [
+                {
+                  "label": "Chandrayaan-3 payloads",
+                  "url": "https://www.issdc.gov.in/docs/ch3/chandrayaan3_payload.pdf"
+                },
+                {
+                  "label": "Chandrayaan-3 data on PRADAN",
+                  "url": "https://pradan.issdc.gov.in/ch3"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "assessment": [
+        {
+          "question": "Which Chandrayaan mission carried the Moon Impact Probe?",
+          "options": [
+            "Chandrayaan-1",
+            "Chandrayaan-2",
+            "Chandrayaan-3",
+            "AstroSat"
+          ],
+          "answer": 0,
+          "explanation": "Chandrayaan-1 released the Moon Impact Probe, which measured the lunar environment during descent."
+        },
+        {
+          "question": "What was a major outcome of Chandrayaan-3?",
+          "options": [
+            "First lunar orbiter",
+            "Soft landing and rover operations near the south polar region",
+            "First Mars flyby",
+            "First solar observation from L1"
+          ],
+          "answer": 1,
+          "explanation": "Chandrayaan-3 achieved a soft landing in August 2023 and deployed the Pragyan rover for surface experiments."
+        },
+        {
+          "question": "Why do orbiters and landed missions complement each other?",
+          "options": [
+            "Orbiters only measure temperature and landers only take images",
+            "Orbital maps provide global context while surface measurements provide ground truth",
+            "Landers replace the need for remote sensing",
+            "Orbiters cannot carry spectrometers"
+          ],
+          "answer": 1,
+          "explanation": "Orbital remote sensing maps broad areas, while landed instruments calibrate and extend those observations with direct measurements."
+        },
+        {
+          "question": "Why is the lunar south polar region scientifically important?",
+          "options": [
+            "It has active volcanoes today",
+            "It contains permanently shadowed regions where water ice may be stable",
+            "It is the only region mapped from orbit",
+            "It has no impact craters"
+          ],
+          "answer": 1,
+          "explanation": "Permanently shadowed regions near the poles may preserve water ice, and the terrain and lighting are scientifically and technically demanding."
+        }
+      ],
+      "instructor": "ISSDC Learning Team"
+    },
+    {
+      "slug": "astronomy",
+      "title": "Astronomy with AstroSat",
+      "subtitle": "X-ray and ultraviolet views of the universe",
+      "description": "Learn how multi-wavelength observations reveal the high-energy universe, how AstroSat's five payloads work together, and how to move from an observation to a research question.",
+      "level": "Intermediate",
+      "duration": "1h 41m",
+      "category": "Astronomy",
+      "accent": "blue",
+      "image": "/issdc/images/Aditya/aditya_payload.jpg",
+      "outcomes": [
+        "Explain why X-ray and ultraviolet observations need space telescopes.",
+        "Describe the role of each AstroSat payload.",
+        "Interpret the basic structure of light curves and spectra.",
+        "Find AstroSat documentation and data through ISSDC services."
+      ],
+      "prerequisites": [
+        "A basic idea of light, wavelength and spectra.",
+        "School-level physics is helpful but not required."
+      ],
+      "missionSlugs": [
+        "astrosat",
+        "xposat"
+      ],
+      "featured": true,
+      "modules": [
+        {
+          "slug": "multi-wavelength-universe",
+          "title": "The multi-wavelength universe",
+          "summary": "Why the same object can look completely different in X-rays, ultraviolet and visible light.",
+          "lessons": [
+            {
+              "slug": "beyond-visible-light",
+              "title": "Why observe beyond visible light",
+              "summary": "The hottest and most energetic processes in the universe emit light that human eyes cannot see.",
+              "kind": "Reading",
+              "durationMinutes": 15,
+              "sections": [
+                {
+                  "heading": "The invisible sky",
+                  "body": [
+                    "Stars, accretion discs, supernova remnants and active galaxies emit across the electromagnetic spectrum. X-rays trace gas at millions of degrees, while ultraviolet light reveals hot stars and the gas around them.",
+                    "Visible-light telescopes show only one part of the picture. Combining wavebands connects the hot, the warm and the cold parts of the same system."
+                  ]
+                },
+                {
+                  "heading": "What multi-wavelength means",
+                  "body": [
+                    "A multi-wavelength observatory measures the same source in more than one band, ideally at the same time. This helps separate processes that vary on different timescales.",
+                    "AstroSat was designed for exactly this kind of coordinated observation, using several instruments on one satellite."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Different physical processes emit at different wavelengths.",
+                "X-rays trace hot gas; ultraviolet traces hot stars and surrounding gas.",
+                "Simultaneous observations connect variable processes."
+              ],
+              "resources": [
+                {
+                  "label": "ISSDC AstroSat mission page",
+                  "url": "https://www.issdc.gov.in/astro.html"
+                },
+                {
+                  "label": "AstroSat handbook",
+                  "url": "https://www.issdc.gov.in/docs/as1/AstroSat-Handbook-v1.10.pdf"
+                }
+              ]
+            },
+            {
+              "slug": "space-telescopes",
+              "title": "How space telescopes change the picture",
+              "summary": "Earth's atmosphere blocks most X-rays and ultraviolet light, so high-energy astronomy must go to space.",
+              "kind": "Reading",
+              "durationMinutes": 14,
+              "sections": [
+                {
+                  "heading": "The atmosphere as a filter",
+                  "body": [
+                    "Earth's atmosphere protects life from high-energy radiation, but it also absorbs most X-rays and ultraviolet light. Ground-based telescopes therefore cannot observe these bands directly.",
+                    "A space telescope avoids the atmosphere. It can also observe continuously for long periods and avoid the blurring and absorption that affect ground-based measurements."
+                  ]
+                },
+                {
+                  "heading": "Pointing, timing and calibration",
+                  "body": [
+                    "High-energy sources can be faint and variable. A space observatory needs precise pointing, stable detectors and accurate timing. Calibration turns raw detector signals into physical quantities such as flux and arrival time.",
+                    "AstroSat combines these capabilities in a single satellite, allowing several instruments to observe the same target together."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "The atmosphere blocks most X-rays and ultraviolet light.",
+                "Space telescopes provide access, stability and long uninterrupted observations.",
+                "Calibration converts raw signals into physical measurements."
+              ],
+              "resources": [
+                {
+                  "label": "AstroSat payloads",
+                  "url": "https://www.issdc.gov.in/docs/as1/AstroSat_Payloads.pdf"
+                },
+                {
+                  "label": "AstroSat proposer's guide",
+                  "url": "https://www.issdc.gov.in/docs/as1/AstroSat_proposers_guide_16jan2018.pdf"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "astrosat-observatory",
+          "title": "AstroSat: a multi-wavelength observatory",
+          "summary": "Meet the five payloads and see how they divide the observing work.",
+          "lessons": [
+            {
+              "slug": "five-payloads",
+              "title": "The five payloads",
+              "summary": "UVIT, SXT, LAXPC, CZTI and SSM each cover a different part of the high-energy universe.",
+              "kind": "Reading",
+              "durationMinutes": 18,
+              "sections": [
+                {
+                  "heading": "Imaging and spectroscopy",
+                  "body": [
+                    "The Ultra Violet Imaging Telescope (UVIT) images the sky in ultraviolet and visible bands. The Soft X-ray Telescope (SXT) provides X-ray imaging and spectroscopy at lower X-ray energies.",
+                    "Together they connect hot stars, binary systems and surrounding gas with the X-ray sources at their centres."
+                  ]
+                },
+                {
+                  "heading": "Timing and monitoring",
+                  "body": [
+                    "The Large Area X-ray Proportional Counter (LAXPC) measures X-ray timing and spectra with a large collecting area. The Cadmium-Zinc-Telluride Imager (CZTI) extends coverage to higher energies and polarisation studies.",
+                    "The Scanning Sky Monitor (SSM) watches for transient X-ray sources and helps trigger follow-up observations."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "UVIT observes ultraviolet and visible light.",
+                "SXT and LAXPC measure soft and hard X-rays.",
+                "CZTI and SSM add high-energy and monitoring capability."
+              ],
+              "resources": [
+                {
+                  "label": "AstroSat payloads",
+                  "url": "https://www.issdc.gov.in/docs/as1/AstroSat_Payloads.pdf"
+                },
+                {
+                  "label": "AstroSat handbook",
+                  "url": "https://www.issdc.gov.in/docs/as1/AstroSat-Handbook-v1.10.pdf"
+                }
+              ]
+            },
+            {
+              "slug": "observing-modes",
+              "title": "Observing modes and coordination",
+              "summary": "How pointed observations, simultaneous bands and target-of-opportunity follow-up work together.",
+              "kind": "Reading",
+              "durationMinutes": 16,
+              "sections": [
+                {
+                  "heading": "Pointed and monitoring modes",
+                  "body": [
+                    "Most AstroSat observations point at a selected target for a planned period. Instruments can operate simultaneously, giving coverage in several wavebands at once.",
+                    "The SSM scans the sky instead of staring at one target. When it sees a new or brightening source, other observatories can be alerted for follow-up."
+                  ]
+                },
+                {
+                  "heading": "Planning an observation",
+                  "body": [
+                    "Observing time is limited, so proposals must explain the science question, the target, the required instruments and the expected signal. Feasibility depends on brightness, timing and instrument constraints.",
+                    "The proposer's guide describes the technical details that turn a good idea into an executable observation."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Pointed observations can use several instruments at once.",
+                "The SSM monitors the sky for transient sources.",
+                "Proposals must connect a science question to feasible observations."
+              ],
+              "resources": [
+                {
+                  "label": "AstroSat proposer's guide",
+                  "url": "https://www.issdc.gov.in/docs/as1/AstroSat_proposers_guide_16jan2018.pdf"
+                },
+                {
+                  "label": "AstroSat data on PRADAN",
+                  "url": "https://pradan.issdc.gov.in/as1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "from-photons-to-data",
+          "title": "From photons to data",
+          "summary": "See how detector signals become light curves, spectra and a research result.",
+          "lessons": [
+            {
+              "slug": "reading-astrosat-data",
+              "title": "Reading AstroSat data products",
+              "summary": "A practical orientation to event lists, light curves, spectra and calibration files.",
+              "kind": "Reading",
+              "durationMinutes": 20,
+              "sections": [
+                {
+                  "heading": "What the archive provides",
+                  "body": [
+                    "AstroSat data products include event lists, images, light curves and spectra, together with calibration and response files. Each product is designed for a particular kind of analysis.",
+                    "A light curve shows how brightness changes with time. A spectrum shows how flux is distributed across energy or wavelength."
+                  ]
+                },
+                {
+                  "heading": "From raw data to science",
+                  "body": [
+                    "Raw detector data must be calibrated and filtered before scientific analysis. Background subtraction, exposure correction and instrument response are part of the process.",
+                    "The AstroSat handbook and data guidelines explain the conventions and caveats that users should follow."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Data products include events, images, light curves and spectra.",
+                "Calibration and response files are essential for interpretation.",
+                "Background and exposure corrections precede scientific analysis."
+              ],
+              "resources": [
+                {
+                  "label": "AstroSat data guidelines",
+                  "url": "https://www.issdc.gov.in/docs/as1/astrosat-data-guidelines.pdf"
+                },
+                {
+                  "label": "AstroSat data on PRADAN",
+                  "url": "https://pradan.issdc.gov.in/as1"
+                }
+              ]
+            },
+            {
+              "slug": "research-question",
+              "title": "Turning an observation into a research question",
+              "summary": "How to move from a light curve or image to a testable scientific question.",
+              "kind": "Reading",
+              "durationMinutes": 18,
+              "sections": [
+                {
+                  "heading": "Start with a puzzle",
+                  "body": [
+                    "A research question begins with something unexplained: an unexpected flare, a periodic signal, a spectrum that does not fit a simple model, or a source that changes between observations.",
+                    "Reading the literature tells you what is already known and which measurements would add something new."
+                  ]
+                },
+                {
+                  "heading": "Check feasibility",
+                  "body": [
+                    "A good question must be answerable with available data and instruments. Consider brightness, cadence, energy range, background and the time needed to detect a signal.",
+                    "The strongest projects combine a clear physical question with a realistic observing or archival plan."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Start from an anomaly or an open question.",
+                "Use the literature to define what is new.",
+                "Match the question to the data and instruments available."
+              ],
+              "resources": [
+                {
+                  "label": "AstroSat data usage guidelines",
+                  "url": "https://www.issdc.gov.in/docs/as1/astrosat-data-guidelines.pdf"
+                },
+                {
+                  "label": "ISSDC AstroSat mission page",
+                  "url": "https://www.issdc.gov.in/astro.html"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "assessment": [
+        {
+          "question": "Why do X-ray and ultraviolet observatories operate from space?",
+          "options": [
+            "Earth's atmosphere absorbs most X-rays and ultraviolet light",
+            "Space telescopes are cheaper to build",
+            "X-rays cannot travel through vacuum",
+            "Ground telescopes cannot be pointed"
+          ],
+          "answer": 0,
+          "explanation": "The atmosphere blocks most high-energy radiation, so X-ray and UV observations must be made above it."
+        },
+        {
+          "question": "Which AstroSat payload images the sky in ultraviolet and visible bands?",
+          "options": [
+            "LAXPC",
+            "CZTI",
+            "UVIT",
+            "SSM"
+          ],
+          "answer": 2,
+          "explanation": "The Ultra Violet Imaging Telescope (UVIT) images the sky in ultraviolet and visible bands."
+        },
+        {
+          "question": "What is the main role of the Scanning Sky Monitor (SSM)?",
+          "options": [
+            "Measure solar wind",
+            "Monitor the sky for transient X-ray sources",
+            "Map lunar minerals",
+            "Image the Martian surface"
+          ],
+          "answer": 1,
+          "explanation": "SSM scans the sky to detect new or brightening X-ray sources and support follow-up observations."
+        },
+        {
+          "question": "What does a light curve show?",
+          "options": [
+            "How brightness changes with time",
+            "The distance to a star",
+            "The age of a galaxy",
+            "The chemical composition of a planet"
+          ],
+          "answer": 0,
+          "explanation": "A light curve plots brightness against time and reveals variability and periodic signals."
+        }
+      ],
+      "instructor": "ISSDC Learning Team"
+    },
+    {
+      "slug": "solar-physics",
+      "title": "Solar physics with Aditya-L1",
+      "subtitle": "The Sun, space weather and the L1 observatory",
+      "description": "Understand the Sun's layers, the origin of flares and coronal mass ejections, and why a continuous view from the Sun–Earth L1 point is valuable for space weather.",
+      "level": "Intermediate",
+      "duration": "1h 39m",
+      "category": "Solar physics",
+      "accent": "saffron",
+      "image": "/issdc/images/Aditya/aditya_payload.jpg",
+      "outcomes": [
+        "Describe the structure of the Sun and its atmosphere.",
+        "Explain how flares, coronal mass ejections and space weather are connected.",
+        "Describe why the L1 halo orbit supports continuous solar monitoring.",
+        "Identify the science role of Aditya-L1's payloads."
+      ],
+      "prerequisites": [
+        "Basic understanding of the Sun as a star.",
+        "No prior solar physics background required."
+      ],
+      "missionSlugs": [
+        "aditya-l1"
+      ],
+      "featured": false,
+      "modules": [
+        {
+          "slug": "the-sun",
+          "title": "The Sun and its atmosphere",
+          "summary": "Start with the layers, energy transport and atmosphere of our nearest star.",
+          "lessons": [
+            {
+              "slug": "structure-of-the-sun",
+              "title": "The structure of the Sun",
+              "summary": "From the fusion core to the visible surface, the Sun is a layered engine.",
+              "kind": "Reading",
+              "durationMinutes": 16,
+              "sections": [
+                {
+                  "heading": "The interior",
+                  "body": [
+                    "Energy is produced in the Sun's core by nuclear fusion. It moves outward through the radiative zone and then through the convective zone, where hot plasma rises and cooler plasma sinks.",
+                    "The convection zone creates granulation and magnetic structures at the visible surface. These structures drive much of the activity we observe."
+                  ]
+                },
+                {
+                  "heading": "The photosphere",
+                  "body": [
+                    "The photosphere is the visible surface of the Sun. It is not a solid surface but a layer where the plasma becomes transparent enough for light to escape.",
+                    "Sunspots are cooler, magnetically intense regions in the photosphere. Their number and distribution change over the solar cycle."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Fusion in the core powers the Sun.",
+                "Energy moves through radiative and convective zones.",
+                "Sunspots trace magnetic activity at the photosphere."
+              ],
+              "resources": [
+                {
+                  "label": "Aditya-L1 mission brochure",
+                  "url": "https://www.issdc.gov.in/docs/Aditya/AdityaL1_Mission_Brochure.pdf"
+                },
+                {
+                  "label": "ISSDC Aditya-L1 page",
+                  "url": "https://www.issdc.gov.in/adityal1.html"
+                }
+              ]
+            },
+            {
+              "slug": "solar-atmosphere",
+              "title": "The solar atmosphere and the solar wind",
+              "summary": "Why the corona is hotter than the surface, and how the Sun fills space with plasma.",
+              "kind": "Reading",
+              "durationMinutes": 16,
+              "sections": [
+                {
+                  "heading": "Chromosphere and corona",
+                  "body": [
+                    "Above the photosphere lie the chromosphere and the corona. The corona is much hotter than the visible surface, a long-standing puzzle linked to magnetic heating and wave processes.",
+                    "The corona is also where eruptions and outflow accelerate. Its structure changes with the solar cycle."
+                  ]
+                },
+                {
+                  "heading": "The solar wind",
+                  "body": [
+                    "The Sun continuously releases a stream of charged particles called the solar wind. It carries the Sun's magnetic field into space and interacts with planetary environments.",
+                    "Understanding the solar wind is essential for space weather and for interpreting observations made near Earth and at L1."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "The corona is hotter than the photosphere.",
+                "Magnetic processes heat the corona and drive eruptions.",
+                "The solar wind carries plasma and magnetic field into space."
+              ],
+              "resources": [
+                {
+                  "label": "Aditya-L1 payloads",
+                  "url": "https://www.issdc.gov.in/docs/Aditya/Aditaya_Payload.pdf"
+                },
+                {
+                  "label": "Aditya-L1 data on PRADAN",
+                  "url": "https://pradan1.issdc.gov.in/al1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "activity-and-weather",
+          "title": "Solar activity and space weather",
+          "summary": "How magnetic energy is released and why the effects reach Earth.",
+          "lessons": [
+            {
+              "slug": "flares-and-cmes",
+              "title": "Flares, coronal mass ejections and storms",
+              "summary": "The different ways the Sun releases stored magnetic energy.",
+              "kind": "Reading",
+              "durationMinutes": 18,
+              "sections": [
+                {
+                  "heading": "Magnetic reconnection",
+                  "body": [
+                    "Magnetic fields in the solar atmosphere store energy. When field lines reconnect, that energy can be released suddenly as radiation, heat and accelerated particles.",
+                    "A solar flare is a bright burst of radiation. A coronal mass ejection is a large release of plasma and magnetic field into space. The two can occur together, but not always."
+                  ]
+                },
+                {
+                  "heading": "From eruption to impact",
+                  "body": [
+                    "A coronal mass ejection can travel toward Earth and interact with the magnetosphere. The resulting geomagnetic storm can affect satellites, navigation, communications and power systems.",
+                    "Not every eruption reaches Earth, and not every impact is severe. Forecasting depends on measuring the eruption and tracking its path."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Magnetic reconnection releases stored energy.",
+                "Flares and coronal mass ejections are related but distinct.",
+                "Earth-directed eruptions can drive geomagnetic storms."
+              ],
+              "resources": [
+                {
+                  "label": "Aditya-L1 mission brochure",
+                  "url": "https://www.issdc.gov.in/docs/Aditya/AdityaL1_Mission_Brochure.pdf"
+                },
+                {
+                  "label": "ISSDC Aditya-L1 page",
+                  "url": "https://www.issdc.gov.in/adityal1.html"
+                }
+              ]
+            },
+            {
+              "slug": "space-weather",
+              "title": "Why space weather matters",
+              "summary": "The practical effects of solar activity on technology and society.",
+              "kind": "Reading",
+              "durationMinutes": 14,
+              "sections": [
+                {
+                  "heading": "A technological vulnerability",
+                  "body": [
+                    "Modern infrastructure depends on satellites, radio links, navigation and power distribution. These systems can be affected by charged particles, radio bursts and geomagnetic disturbances.",
+                    "Space weather monitoring helps operators prepare for events and design systems that are more resilient."
+                  ]
+                },
+                {
+                  "heading": "Forecasting is a chain",
+                  "body": [
+                    "A useful forecast needs observations of the Sun, a model of how an eruption travels, and measurements near Earth. Each link has uncertainty.",
+                    "Continuous solar observations from space improve the early part of that chain by showing eruptions as they happen."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Space weather affects satellites, radio, navigation and power systems.",
+                "Forecasting combines solar observations, models and near-Earth measurements.",
+                "Continuous monitoring improves early warning."
+              ],
+              "resources": [
+                {
+                  "label": "Aditya-L1 payloads",
+                  "url": "https://www.issdc.gov.in/docs/Aditya/Aditaya_Payload.pdf"
+                },
+                {
+                  "label": "Aditya-L1 data on PRADAN",
+                  "url": "https://pradan1.issdc.gov.in/al1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "aditya-l1",
+          "title": "Aditya-L1 at L1",
+          "summary": "Why a halo orbit around the Sun–Earth L1 point is a powerful place to watch the Sun.",
+          "lessons": [
+            {
+              "slug": "l1-vantage-point",
+              "title": "The L1 vantage point",
+              "summary": "A continuous, unobstructed view of the Sun from about 1.5 million kilometres from Earth.",
+              "kind": "Reading",
+              "durationMinutes": 15,
+              "sections": [
+                {
+                  "heading": "Why L1?",
+                  "body": [
+                    "The Sun–Earth L1 point lies about 1.5 million kilometres from Earth. A spacecraft in a halo orbit around L1 can view the Sun continuously without Earth occulting it.",
+                    "That continuous view is important for catching the start of eruptions and for tracking how solar activity evolves."
+                  ]
+                },
+                {
+                  "heading": "What L1 does not solve",
+                  "body": [
+                    "L1 is still close to Earth compared with the Sun. A spacecraft there measures the solar wind before it reaches Earth, but it cannot see the entire Sun at once.",
+                    "Aditya-L1 therefore combines remote-sensing instruments that image the Sun with in-situ instruments that measure particles and fields at the spacecraft."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "L1 provides a continuous view of the Sun.",
+                "Halo orbits avoid Earth occultation.",
+                "Remote sensing and in-situ measurements are complementary."
+              ],
+              "resources": [
+                {
+                  "label": "Aditya-L1 mission brochure",
+                  "url": "https://www.issdc.gov.in/docs/Aditya/AdityaL1_Mission_Brochure.pdf"
+                },
+                {
+                  "label": "Aditya-L1 data on PRADAN",
+                  "url": "https://pradan1.issdc.gov.in/al1"
+                }
+              ]
+            },
+            {
+              "slug": "seven-payloads",
+              "title": "Seven payloads, one continuous observatory",
+              "summary": "How remote-sensing and in-situ instruments work together.",
+              "kind": "Reading",
+              "durationMinutes": 20,
+              "sections": [
+                {
+                  "heading": "Remote sensing of the Sun",
+                  "body": [
+                    "VELC images the corona, SUIT observes the photosphere and chromosphere in ultraviolet, SoLEXS measures soft X-rays and HEL1OS measures hard X-rays. Together they cover different layers and temperatures.",
+                    "These instruments show where energy is released and how structures evolve in the solar atmosphere."
+                  ]
+                },
+                {
+                  "heading": "Measuring the environment at L1",
+                  "body": [
+                    "MAG measures the magnetic field, PAPA measures particle populations and SWIS-ASPEX measures the solar wind. These in-situ observations describe the space environment at the spacecraft.",
+                    "Combining remote sensing with in-situ data connects what happens at the Sun with what arrives at L1."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "VELC, SUIT, SoLEXS and HEL1OS observe different solar layers.",
+                "MAG, PAPA and SWIS-ASPEX measure the local space environment.",
+                "Combining both sets of instruments links solar activity to its effects."
+              ],
+              "resources": [
+                {
+                  "label": "Aditya-L1 payloads",
+                  "url": "https://www.issdc.gov.in/docs/Aditya/Aditaya_Payload.pdf"
+                },
+                {
+                  "label": "Aditya-L1 data on PRADAN",
+                  "url": "https://pradan1.issdc.gov.in/al1"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "assessment": [
+        {
+          "question": "Where is the Sun–Earth L1 point located?",
+          "options": [
+            "About 1.5 million kilometres from Earth",
+            "At the centre of the Sun",
+            "In low Earth orbit",
+            "Beyond Mars"
+          ],
+          "answer": 0,
+          "explanation": "The Sun–Earth L1 point lies about 1.5 million kilometres from Earth, providing a continuous view of the Sun."
+        },
+        {
+          "question": "What is a solar flare?",
+          "options": [
+            "A large release of plasma and magnetic field into space",
+            "A bright burst of radiation from magnetic reconnection",
+            "A cool region on the photosphere",
+            "A type of coronal hole"
+          ],
+          "answer": 1,
+          "explanation": "A solar flare is a sudden bright burst of radiation when stored magnetic energy is released."
+        },
+        {
+          "question": "Why is Aditya-L1's halo orbit around L1 useful?",
+          "options": [
+            "It allows continuous solar observation without Earth occultation",
+            "It lets the spacecraft land on the Sun",
+            "It avoids the need for calibration",
+            "It keeps the spacecraft inside Earth's atmosphere"
+          ],
+          "answer": 0,
+          "explanation": "A halo orbit around L1 gives an uninterrupted view of the Sun and helps catch the start of eruptions."
+        },
+        {
+          "question": "Which instruments measure the space environment at the spacecraft rather than imaging the Sun?",
+          "options": [
+            "VELC and SUIT",
+            "MAG, PAPA and SWIS-ASPEX",
+            "SoLEXS and HEL1OS",
+            "UVIT and SXT"
+          ],
+          "answer": 1,
+          "explanation": "MAG, PAPA and SWIS-ASPEX are in-situ instruments measuring fields and particles at L1."
+        }
+      ],
+      "instructor": "ISSDC Learning Team"
+    },
+    {
+      "slug": "planetary-science",
+      "title": "Planetary science with MOM",
+      "subtitle": "Reading the Red Planet with India's Mars Orbiter Mission",
+      "description": "Explore Mars through the instruments and data products of India's first interplanetary mission. Learn how a small spacecraft built a broad picture of the Martian surface, atmosphere and escape.",
+      "level": "Advanced",
+      "duration": "1h 50m",
+      "category": "Planetary science",
+      "accent": "blue",
+      "image": "/issdc/images/home/home_mars_slide.jpg",
+      "outcomes": [
+        "Explain the major science questions about Mars today.",
+        "Describe the five payloads of the Mars Orbiter Mission.",
+        "Interpret the basic purpose of MOM surface and atmosphere observations.",
+        "Navigate MOM data products and official documents."
+      ],
+      "prerequisites": [
+        "Basic planetary science or astronomy background.",
+        "Comfort reading graphs and simple data descriptions."
+      ],
+      "missionSlugs": [
+        "mars-orbiter-mission"
+      ],
+      "featured": false,
+      "modules": [
+        {
+          "slug": "why-mars",
+          "title": "Why Mars?",
+          "summary": "The science questions that make Mars a central target for planetary exploration.",
+          "lessons": [
+            {
+              "slug": "water-and-atmosphere",
+              "title": "A planet shaped by water and atmosphere",
+              "summary": "Mars today is cold and dry, but its surface records a wetter and more active past.",
+              "kind": "Reading",
+              "durationMinutes": 18,
+              "sections": [
+                {
+                  "heading": "Evidence of a wetter past",
+                  "body": [
+                    "Valley networks, layered deposits, deltas and hydrated minerals suggest that liquid water once flowed on Mars. The planet's thin atmosphere and low pressure make stable surface water difficult today.",
+                    "Understanding how Mars lost much of its atmosphere is a central question in planetary science."
+                  ]
+                },
+                {
+                  "heading": "A dynamic present",
+                  "body": [
+                    "Modern Mars still has seasons, dust storms, polar caps and atmospheric escape. These processes connect the surface, the atmosphere and the space environment.",
+                    "Studying them helps scientists understand habitability and the long-term evolution of rocky planets."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Mars has strong evidence for a wetter past.",
+                "Atmospheric loss is central to Martian evolution.",
+                "Dust, seasons and escape are active modern processes."
+              ],
+              "resources": [
+                {
+                  "label": "MOM mission brochure",
+                  "url": "https://www.issdc.gov.in/docs/mr1/MOM-Brochure.pdf"
+                },
+                {
+                  "label": "ISSDC Mars mission page",
+                  "url": "https://www.issdc.gov.in/marsmission.html"
+                }
+              ]
+            },
+            {
+              "slug": "india-mars-mission",
+              "title": "India's Mars Orbiter Mission",
+              "summary": "How MOM reached Mars and what it set out to measure.",
+              "kind": "Reading",
+              "durationMinutes": 16,
+              "sections": [
+                {
+                  "heading": "A first interplanetary mission",
+                  "body": [
+                    "The Mars Orbiter Mission launched in 2013 and entered Mars orbit in 2014. It was India's first interplanetary mission and demonstrated deep-space navigation, communication and operations.",
+                    "The spacecraft carried five payloads to study the Martian surface, atmosphere and exosphere."
+                  ]
+                },
+                {
+                  "heading": "A compact but focused payload suite",
+                  "body": [
+                    "MOM combined imaging, atmospheric spectroscopy and particle measurements. The payloads were chosen to address key questions about Mars within the mission's resources.",
+                    "The mission's data remain useful for comparative studies and for training a new generation of planetary scientists."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "MOM was India's first mission to Mars.",
+                "It carried five science payloads.",
+                "The mission demonstrated deep-space capability."
+              ],
+              "resources": [
+                {
+                  "label": "MOM payloads",
+                  "url": "https://www.issdc.gov.in/docs/mr1/mom-payloads.pdf"
+                },
+                {
+                  "label": "MOM data browser",
+                  "url": "https://mrbrowse.issdc.gov.in/MOMLTA/"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "instruments-and-observations",
+          "title": "Instruments and observations",
+          "summary": "Meet the payloads and the kinds of measurements they make.",
+          "lessons": [
+            {
+              "slug": "mom-payloads",
+              "title": "MOM's five payloads",
+              "summary": "A tour of the cameras, spectrometers and particle instruments on MOM.",
+              "kind": "Reading",
+              "durationMinutes": 20,
+              "sections": [
+                {
+                  "heading": "Imaging the surface",
+                  "body": [
+                    "The Mars Colour Camera (MCC) images the surface and atmosphere, providing context for other measurements. It captured regional morphology, clouds and dust activity.",
+                    "Images help scientists connect local features to broader geological and atmospheric processes."
+                  ]
+                },
+                {
+                  "heading": "Measuring the atmosphere",
+                  "body": [
+                    "The Methane Sensor for Mars (MSM), Thermal Infrared Imaging Spectrometer (TIS), Mars Exospheric Neutral Composition Analyser (MENCA) and Lyman Alpha Photometer (LAP) study composition and escape.",
+                    "Together they probe the lower atmosphere, the exosphere and the loss of hydrogen."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "MCC provides visual context for Mars observations.",
+                "MSM and TIS target atmospheric composition.",
+                "MENCA and LAP study the exosphere and escape."
+              ],
+              "resources": [
+                {
+                  "label": "MOM payloads",
+                  "url": "https://www.issdc.gov.in/docs/mr1/mom-payloads.pdf"
+                },
+                {
+                  "label": "MOM mission brochure",
+                  "url": "https://www.issdc.gov.in/docs/mr1/MOM-Brochure.pdf"
+                }
+              ]
+            },
+            {
+              "slug": "observing-mars",
+              "title": "Observing the Martian atmosphere and surface",
+              "summary": "How MOM's measurements connect surface features, dust and atmospheric escape.",
+              "kind": "Reading",
+              "durationMinutes": 18,
+              "sections": [
+                {
+                  "heading": "Surface and atmosphere together",
+                  "body": [
+                    "Mars is a coupled system. Dust lifted from the surface changes atmospheric heating and circulation. Water and carbon dioxide move between the surface, atmosphere and polar caps.",
+                    "A remote-sensing mission must observe these components together to understand the couplings."
+                  ]
+                },
+                {
+                  "heading": "Escape to space",
+                  "body": [
+                    "The upper atmosphere and exosphere are where gas can escape to space. Measurements of neutral and ionised species help estimate how quickly Mars loses its atmosphere.",
+                    "This is directly relevant to the planet's long-term habitability."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Dust couples the surface and atmosphere.",
+                "Volatiles move between reservoirs.",
+                "Atmospheric escape shapes long-term evolution."
+              ],
+              "resources": [
+                {
+                  "label": "ISSDC Mars mission page",
+                  "url": "https://www.issdc.gov.in/marsmission.html"
+                },
+                {
+                  "label": "MOM data browser",
+                  "url": "https://mrbrowse.issdc.gov.in/MOMLTA/"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "from-data-to-discovery",
+          "title": "From data to discovery",
+          "summary": "Work with MOM data products and turn an observation into a science question.",
+          "lessons": [
+            {
+              "slug": "reading-mom-data",
+              "title": "Reading MOM data products",
+              "summary": "What to expect when you open a MOM data product and how to interpret the metadata.",
+              "kind": "Reading",
+              "durationMinutes": 20,
+              "sections": [
+                {
+                  "heading": "Products and metadata",
+                  "body": [
+                    "MOM data products include images, spectra and derived measurements, with metadata describing the instrument, observation time, geometry and calibration.",
+                    "Metadata is essential: it tells you what the measurement represents and what corrections have already been applied."
+                  ]
+                },
+                {
+                  "heading": "From product to interpretation",
+                  "body": [
+                    "A single image or spectrum is not a result by itself. Interpretation requires context from other wavelengths, times or instruments.",
+                    "Comparing products across the mission helps separate real variability from instrument effects."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Metadata describes geometry, timing and calibration.",
+                "A single product needs context to become a result.",
+                "Cross-comparison helps identify real variability."
+              ],
+              "resources": [
+                {
+                  "label": "MOM data browser",
+                  "url": "https://mrbrowse.issdc.gov.in/MOMLTA/"
+                },
+                {
+                  "label": "MOM payloads",
+                  "url": "https://www.issdc.gov.in/docs/mr1/mom-payloads.pdf"
+                }
+              ]
+            },
+            {
+              "slug": "mars-research-question",
+              "title": "Designing a Mars science question",
+              "summary": "How to move from curiosity to a focused, feasible investigation.",
+              "kind": "Reading",
+              "durationMinutes": 18,
+              "sections": [
+                {
+                  "heading": "Choose a measurable question",
+                  "body": [
+                    "A strong question names a quantity, a place and a time: for example, how dust opacity changes during a regional storm, or how a trace gas varies with season.",
+                    "The question should be specific enough to test with the available data."
+                  ]
+                },
+                {
+                  "heading": "Build the evidence chain",
+                  "body": [
+                    "Plan which products you need, how you will compare them and what would count as evidence for or against your hypothesis.",
+                    "Documenting assumptions and uncertainties is part of the science, not an afterthought."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "A good question specifies quantity, place and time.",
+                "Plan the data products and comparison method.",
+                "Document assumptions and uncertainties."
+              ],
+              "resources": [
+                {
+                  "label": "MOM data browser",
+                  "url": "https://mrbrowse.issdc.gov.in/MOMLTA/"
+                },
+                {
+                  "label": "MOM mission brochure",
+                  "url": "https://www.issdc.gov.in/docs/mr1/MOM-Brochure.pdf"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "assessment": [
+        {
+          "question": "When did the Mars Orbiter Mission enter Mars orbit?",
+          "options": [
+            "2008",
+            "2011",
+            "2014",
+            "2019"
+          ],
+          "answer": 2,
+          "explanation": "MOM entered Martian orbit on 24 September 2014, after launching in 2013."
+        },
+        {
+          "question": "Which MOM instrument provides visual context for surface and atmospheric observations?",
+          "options": [
+            "MENCA",
+            "LAP",
+            "Mars Colour Camera",
+            "TIS"
+          ],
+          "answer": 2,
+          "explanation": "The Mars Colour Camera (MCC) images the surface and atmosphere and provides context for other measurements."
+        },
+        {
+          "question": "What do MENCA and LAP study?",
+          "options": [
+            "The Martian exosphere and atmospheric escape",
+            "Only surface mineralogy",
+            "Earth's Moon",
+            "Solar flares"
+          ],
+          "answer": 0,
+          "explanation": "MENCA and LAP measure exospheric composition and hydrogen loss, which relate to atmospheric escape."
+        },
+        {
+          "question": "What is a key feature of a well-designed Mars science question?",
+          "options": [
+            "It names a measurable quantity, a place and a time",
+            "It avoids using data products",
+            "It only asks whether Mars is red",
+            "It requires no assumptions"
+          ],
+          "answer": 0,
+          "explanation": "A strong question is specific and testable, naming what will be measured, where and when."
+        }
+      ],
+      "instructor": "ISSDC Learning Team"
+    },
+    {
+      "slug": "earth-climate",
+      "title": "Earth and climate from space",
+      "subtitle": "Oceans, clouds and the tropical water cycle",
+      "description": "See how Megha-Tropiques and SARAL observe the tropical atmosphere, rainfall, water vapour and ocean surface. Learn how satellite measurements connect to climate and the monsoon.",
+      "level": "Foundation",
+      "duration": "1h 40m",
+      "category": "Earth & climate",
+      "accent": "teal",
+      "image": "/issdc/images/home/home_Mt1_slide.jpg",
+      "outcomes": [
+        "Explain why the tropics drive much of the global water cycle.",
+        "Describe the roles of Megha-Tropiques and SARAL.",
+        "Interpret rainfall, water-vapour and altimetry measurements.",
+        "Connect satellite observations to climate and monsoon questions."
+      ],
+      "prerequisites": [
+        "School-level geography or environmental science.",
+        "No prior remote-sensing experience required."
+      ],
+      "missionSlugs": [
+        "megha-tropiques",
+        "saral"
+      ],
+      "featured": true,
+      "modules": [
+        {
+          "slug": "tropical-water-cycle",
+          "title": "The tropical water cycle",
+          "summary": "Why the tropics are the engine of global rainfall and energy transport.",
+          "lessons": [
+            {
+              "slug": "water-clouds-climate",
+              "title": "Water, clouds and climate",
+              "summary": "Evaporation, convection and rainfall move heat and water through the climate system.",
+              "kind": "Reading",
+              "durationMinutes": 15,
+              "sections": [
+                {
+                  "heading": "The tropical engine",
+                  "body": [
+                    "The tropics receive more solar energy than the poles. Evaporation, convection and rainfall redistribute that energy through the atmosphere and ocean.",
+                    "Clouds are a crucial part of the system: they reflect sunlight, trap heat and release latent energy when rain forms."
+                  ]
+                },
+                {
+                  "heading": "Why observations matter",
+                  "body": [
+                    "The tropical water cycle varies over hours, seasons and years. Sparse surface stations cannot capture the full picture, especially over oceans.",
+                    "Satellites provide consistent coverage and repeated observations, which are essential for understanding and predicting the system."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "The tropics redistribute heat and water.",
+                "Clouds influence both sunlight and outgoing heat.",
+                "Satellites fill gaps over oceans and remote regions."
+              ],
+              "resources": [
+                {
+                  "label": "ISSDC Megha-Tropiques page",
+                  "url": "https://www.issdc.gov.in/megha.html"
+                },
+                {
+                  "label": "ISSDC SARAL and other missions",
+                  "url": "https://www.issdc.gov.in/others.html"
+                }
+              ]
+            },
+            {
+              "slug": "observing-tropics",
+              "title": "Observing the tropics from space",
+              "summary": "How satellites sample rainfall, water vapour and clouds across the tropics.",
+              "kind": "Reading",
+              "durationMinutes": 15,
+              "sections": [
+                {
+                  "heading": "Instruments and orbits",
+                  "body": [
+                    "Different orbits serve different purposes. Geostationary satellites see the same region frequently; polar-orbiting satellites provide global coverage at fixed local times.",
+                    "Microwave and infrared instruments sense rainfall, water vapour and cloud properties. Each wavelength responds to different parts of the atmosphere."
+                  ]
+                },
+                {
+                  "heading": "From signal to geophysical quantity",
+                  "body": [
+                    "A satellite measures radiation, not rainfall directly. Retrieval algorithms convert radiances into estimates of rain rate, water vapour or cloud properties using physical models and validation data.",
+                    "Uncertainty is part of every product. Users need to understand the assumptions behind a retrieval."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Orbit choice controls coverage and sampling.",
+                "Different wavelengths sense different atmospheric layers.",
+                "Retrievals convert radiance into geophysical estimates."
+              ],
+              "resources": [
+                {
+                  "label": "ISSDC Megha-Tropiques page",
+                  "url": "https://www.issdc.gov.in/megha.html"
+                },
+                {
+                  "label": "ISSDC Earth observation services",
+                  "url": "https://www.issdc.gov.in/others.html"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "megha-tropiques",
+          "title": "Megha-Tropiques",
+          "summary": "A mission designed to study the tropical atmosphere and its water cycle.",
+          "lessons": [
+            {
+              "slug": "megha-tropiques-instruments",
+              "title": "Instruments for the tropical atmosphere",
+              "summary": "How MADRAS, SAPHIR, SCARAB and ROSA observe the tropical system.",
+              "kind": "Reading",
+              "durationMinutes": 18,
+              "sections": [
+                {
+                  "heading": "Rainfall and water vapour",
+                  "body": [
+                    "MADRAS measures microwave radiation to estimate rainfall and cloud properties. SAPHIR sounds water vapour in the tropical atmosphere.",
+                    "Together they provide a view of the moisture and precipitation that drive tropical weather."
+                  ]
+                },
+                {
+                  "heading": "Radiation and the upper atmosphere",
+                  "body": [
+                    "SCARAB measures the radiation budget, helping quantify how much solar energy is absorbed and how much is emitted to space. ROSA observes the occultation of GPS signals to derive atmospheric profiles.",
+                    "The combination connects the surface, the atmosphere and the energy balance."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "MADRAS estimates rainfall and cloud properties.",
+                "SAPHIR measures tropical water vapour.",
+                "SCARAB and ROSA add radiation-budget and atmospheric-profile information."
+              ],
+              "resources": [
+                {
+                  "label": "ISSDC Megha-Tropiques page",
+                  "url": "https://www.issdc.gov.in/megha.html"
+                },
+                {
+                  "label": "Megha-Tropiques data services",
+                  "url": "https://www.issdc.gov.in/megha.html"
+                }
+              ]
+            },
+            {
+              "slug": "reading-megha-tropiques-data",
+              "title": "Reading Megha-Tropiques data",
+              "summary": "What the products describe and how to use them responsibly.",
+              "kind": "Reading",
+              "durationMinutes": 18,
+              "sections": [
+                {
+                  "heading": "Product types",
+                  "body": [
+                    "Megha-Tropiques products describe rain rate, water vapour, cloud properties and radiation budget at different spatial and temporal resolutions.",
+                    "Each product has a retrieval method, a validation history and known limitations. Reading the documentation is part of using the data."
+                  ]
+                },
+                {
+                  "heading": "Comparing with other observations",
+                  "body": [
+                    "Satellite products are strongest when compared with ground-based radar, rain gauges and other satellite missions.",
+                    "Comparisons reveal biases and help users choose the right product for a particular question."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Different products describe different parts of the water cycle.",
+                "Retrieval assumptions and validation matter.",
+                "Cross-comparison improves confidence."
+              ],
+              "resources": [
+                {
+                  "label": "ISSDC Megha-Tropiques page",
+                  "url": "https://www.issdc.gov.in/megha.html"
+                },
+                {
+                  "label": "ISSDC data services",
+                  "url": "https://www.issdc.gov.in/others.html"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "oceans-and-altimetry",
+          "title": "Oceans and altimetry",
+          "summary": "How satellite altimetry measures the shape of the ocean surface.",
+          "lessons": [
+            {
+              "slug": "ocean-altimetry-saral",
+              "title": "Ocean altimetry with SARAL",
+              "summary": "How AltiKa measures sea surface height, waves and wind.",
+              "kind": "Reading",
+              "durationMinutes": 18,
+              "sections": [
+                {
+                  "heading": "Measuring the ocean from orbit",
+                  "body": [
+                    "An altimeter sends a radar pulse to the ocean and measures the time it takes to return. Combined with precise orbit information, that delay gives the sea surface height.",
+                    "The shape and strength of the return pulse also provide information about wave height and wind speed."
+                  ]
+                },
+                {
+                  "heading": "Why the Ka band?",
+                  "body": [
+                    "SARAL's AltiKa uses a Ka-band altimeter. Higher frequencies can improve range precision and are less affected by some ionospheric effects, while requiring careful handling of atmospheric attenuation.",
+                    "The mission demonstrated the value of Ka-band altimetry for ocean and climate studies."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Altimetry measures sea surface height from orbit.",
+                "Pulse shape gives wave height and wind information.",
+                "Ka-band altimetry offers precise ocean measurements."
+              ],
+              "resources": [
+                {
+                  "label": "ISSDC SARAL and other missions",
+                  "url": "https://www.issdc.gov.in/others.html"
+                },
+                {
+                  "label": "ISSDC data services",
+                  "url": "https://www.issdc.gov.in/others.html"
+                }
+              ]
+            },
+            {
+              "slug": "sea-level-currents-climate",
+              "title": "Sea level, currents and climate",
+              "summary": "How altimetry reveals ocean circulation and long-term change.",
+              "kind": "Reading",
+              "durationMinutes": 16,
+              "sections": [
+                {
+                  "heading": "Dynamic topography",
+                  "body": [
+                    "The ocean surface is not flat. Currents, tides and variations in gravity and temperature create small height differences that altimetry can measure.",
+                    "Subtracting a reference surface reveals dynamic topography, which is related to ocean circulation."
+                  ]
+                },
+                {
+                  "heading": "A changing ocean",
+                  "body": [
+                    "Long-term altimetry records show how sea level changes regionally and globally. These changes matter for coastal planning and for understanding heat storage in the climate system.",
+                    "Combining altimetry with temperature and salinity measurements gives a fuller picture of ocean change."
+                  ]
+                }
+              ],
+              "keyPoints": [
+                "Sea surface height reveals ocean circulation.",
+                "Altimetry tracks regional and global sea-level change.",
+                "Combining measurements improves climate understanding."
+              ],
+              "resources": [
+                {
+                  "label": "ISSDC SARAL and other missions",
+                  "url": "https://www.issdc.gov.in/others.html"
+                },
+                {
+                  "label": "ISSDC Megha-Tropiques page",
+                  "url": "https://www.issdc.gov.in/megha.html"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "assessment": [
+        {
+          "question": "Why are the tropics important for the global climate system?",
+          "options": [
+            "They receive more solar energy and redistribute heat and water",
+            "They have no clouds",
+            "They contain no oceans",
+            "They are unaffected by satellites"
+          ],
+          "answer": 0,
+          "explanation": "The tropics receive more solar energy than the poles; evaporation, convection and rainfall redistribute that energy."
+        },
+        {
+          "question": "What does SAPHIR measure on Megha-Tropiques?",
+          "options": [
+            "Sea surface height",
+            "Tropical water vapour",
+            "Solar X-rays",
+            "Lunar gravity"
+          ],
+          "answer": 1,
+          "explanation": "SAPHIR sounds water vapour in the tropical atmosphere."
+        },
+        {
+          "question": "What does satellite altimetry measure?",
+          "options": [
+            "Sea surface height",
+            "Atmospheric carbon dioxide only",
+            "Cloud colour",
+            "Magnetic fields"
+          ],
+          "answer": 0,
+          "explanation": "Altimeters measure the round-trip time of radar pulses to derive sea surface height; pulse shape gives wave and wind information."
+        },
+        {
+          "question": "Why is uncertainty an important part of satellite data products?",
+          "options": [
+            "Retrievals use models and assumptions that users need to understand",
+            "Satellites never produce errors",
+            "Only ground stations have uncertainty",
+            "Uncertainty only applies to images"
+          ],
+          "answer": 0,
+          "explanation": "Retrieval algorithms turn radiances into geophysical estimates using models and validation, so assumptions and uncertainty matter."
+        }
+      ],
+      "instructor": "ISSDC Learning Team"
+    }
+  ]
+}

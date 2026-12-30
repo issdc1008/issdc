@@ -1,7 +1,7 @@
 """Text embedding helpers.
 
 Uses OpenAI embeddings when an API key is configured.  When no key is
-available (for example while building the demo knowledge base) it falls
+available (for example while building an offline knowledge base) it falls
 back to a deterministic, dependency-free hashing embedder so that the
 whole retrieval pipeline still works offline.
 """
@@ -55,7 +55,7 @@ def hash_embed(text: str, dim: int = HASH_DIM) -> List[float]:
     """Hashing-trick TF vector (unigrams + bigrams), L2 normalised.
 
     This is deliberately simple and deterministic: it is not a replacement
-    for semantic embeddings, but it keeps retrieval useful in offline demos.
+    for semantic embeddings, but it keeps retrieval useful in offline deployments.
     """
     tokens = tokenize(text)
     if not tokens:

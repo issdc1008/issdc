@@ -13,14 +13,14 @@ export interface ChatMessage {
   content: string;
   createdAt: number;
   sources?: Source[];
-  mode?: "openai" | "local" | "demo";
+  mode?: "openai" | "local" | "unavailable";
   error?: boolean;
 }
 
 export interface ChatApiResponse {
   answer: string;
   sources: Source[];
-  mode: "openai" | "local" | "demo";
+  mode: "openai" | "local" | "unavailable";
   model?: string | null;
   retrieved: number;
   usage?: { input_tokens?: number; output_tokens?: number } | null;
@@ -38,7 +38,7 @@ export interface HealthResponse {
   };
   llm: {
     configured: boolean;
-    mode: "openai" | "local" | "demo";
+    mode: "openai" | "local" | "unavailable";
     model: string | null;
   };
   web_search?: {

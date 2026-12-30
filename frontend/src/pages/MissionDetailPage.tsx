@@ -13,12 +13,23 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import { DOCUMENTS, getMission, MISSIONS, OFFICIAL } from "../data/site";
+import { OFFICIAL } from "../data/site";
+import { useSiteContent } from "../lib/content";
 import { PageHero, Reveal, StatusPill } from "../components/site/ui";
 
 export function MissionDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const mission = getMission(slug);
+  const { missions, documents: allDocuments, loading } = useSiteContent();
+  const mission = missions.find((item) => item.slug === slug);
+
+  if (loading && !mission) {
+    return (
+      <div className="site-container py-20">
+        <div className="mx-auto h-8 w-64 animate-pulse rounded-lg bg-white/[0.06]" />
+        <div className="mx-auto mt-4 h-4 w-96 max-w-full animate-pulse rounded bg-white/[0.04]" />
+      </div>
+    );
+  }
 
   if (!mission) {
     return (
@@ -35,10 +46,12 @@ export function MissionDetailPage() {
     );
   }
 
-  const documents = DOCUMENTS.filter(
+  const documents = allDocuments.filter(
     (document) => document.mission === mission.name || document.mission === mission.shortName,
   );
-  const related = MISSIONS.filter((item) => item.category === mission.category && item.slug !== mission.slug).slice(0, 3);
+  const related = missions
+    .filter((item) => item.category === mission.category && item.slug !== mission.slug)
+    .slice(0, 3);
 
   return (
     <div>
@@ -212,7 +225,7 @@ export function MissionDetailPage() {
                 </ul>
               ) : (
                 <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
-                  No documents are indexed for this mission in the concept archive. Browse the full document archive
+                  No documents are indexed for this mission yet. Browse the full document archive
                   for mission handbooks and guides.
                 </p>
               )}

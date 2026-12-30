@@ -14,10 +14,10 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { MISSIONS, PUBLICATIONS } from "../data/site";
-import { EmptyState, PageHero, Reveal, SectionHeading, SegmentedTabs, StatusPill } from "../components/site/ui";
+import { useSiteContent } from "../lib/content";
+import { EmptyState, InlineNotice, PageHero, Reveal, SectionHeading, SegmentedTabs, StatusPill } from "../components/site/ui";
 
-const TYPES = ["All records", "Research paper", "Conference paper", "Technical note", "Sample record"] as const;
+const TYPES = ["All records", "Research paper", "Conference paper", "Technical note"] as const;
 
 const WORKFLOW = [
   {
@@ -55,15 +55,16 @@ export function VigyaanPage() {
   const [type, setType] = useState<(typeof TYPES)[number]>("All records");
   const [query, setQuery] = useState("");
   const [mission, setMission] = useState("All missions");
+  const { publications, loading, error, refresh } = useSiteContent();
 
   const missionOptions = useMemo(
-    () => ["All missions", ...Array.from(new Set(PUBLICATIONS.map((paper) => paper.mission)))],
-    [],
+    () => ["All missions", ...Array.from(new Set(publications.map((paper) => paper.mission)))],
+    [publications],
   );
 
   const papers = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return PUBLICATIONS.filter((paper) => {
+    return publications.filter((paper) => {
       const matchesType = type === "All records" || paper.type === type;
       const matchesMission = mission === "All missions" || paper.mission === mission;
       const matchesQuery =
@@ -74,12 +75,12 @@ export function VigyaanPage() {
         paper.mission.toLowerCase().includes(q);
       return matchesType && matchesMission && matchesQuery;
     });
-  }, [type, mission, query]);
+  }, [publications, type, mission, query]);
 
   return (
     <div>
       <PageHero
-        eyebrow="VIGYAAN · Publication portal concept"
+        eyebrow="VIGYAAN · Publication portal"
         title={
           <>
             Where mission data
@@ -88,9 +89,8 @@ export function VigyaanPage() {
         }
         description={
           <p>
-            VIGYAAN is a concept publication space for research built on Indian space science data. Browse records,
-            connect papers to missions, and follow a transparent manuscript workflow. Sample records are clearly
-            marked.
+            VIGYAAN is the publication space for research built on Indian space science data. Browse records, connect
+            papers to missions, and follow a transparent manuscript workflow.
           </p>
         }
         crumbs={[{ label: "VIGYAAN" }]}
@@ -99,31 +99,27 @@ export function VigyaanPage() {
             <Link to="/portal/author" className="btn-primary">
               <Users className="h-4 w-4" /> Author dashboard
             </Link>
-            <Link to="/register" className="btn-ghost">
-              Create demo author account
+            <Link to="/register?role=author" className="btn-ghost">
+              Create author account
             </Link>
           </>
         }
         aside={
           <div className="site-panel overflow-hidden">
             <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3">
-              <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-slate-500">Record preview</span>
-              <StatusPill tone="info">Concept</StatusPill>
+              <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-slate-500">Record workflow</span>
+              <StatusPill tone="info">VIGYAAN</StatusPill>
             </div>
             <div className="p-4">
               <p className="text-[11.5px] font-semibold leading-snug text-white">
-                A timing study of a black-hole X-ray transient with AstroSat
+                Submit, review and publish mission-linked research
               </p>
               <p className="mt-1.5 font-mono text-[8.5px] uppercase tracking-[0.12em] text-sci-300">
-                AstroSat · Research article
+                Author workspace · VIGYAAN
               </p>
               <p className="mt-2 line-clamp-3 text-[10.5px] leading-relaxed text-slate-500">
-                Illustrative record showing how a manuscript would connect to mission data products and review status.
+                Authors create a draft, add mission context and follow every editorial stage from one dashboard.
               </p>
-              <div className="mt-3 flex items-center gap-2 border-t border-white/[0.07] pt-3 text-[9.5px] text-slate-500">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-300" /> Revision requested
-                <span className="ml-auto">VIG-2026-0061</span>
-              </div>
             </div>
           </div>
         }
@@ -134,7 +130,7 @@ export function VigyaanPage() {
         <SectionHeading
           eyebrow="Browse records"
           title="Research connected to the archive"
-          description="Official papers hosted by ISSDC appear alongside clearly marked sample records used to demonstrate the interface."
+          description="Published research hosted by ISSDC, connected to the mission and data products it uses."
         />
 
         <div className="mt-5 flex flex-col gap-3">
@@ -175,7 +171,22 @@ export function VigyaanPage() {
           </p>
         </div>
 
-        {papers.length === 0 ? (
+        {error && (
+          <InlineNotice tone="warning" className="mt-4">
+            {error}{" "}
+            <button type="button" onClick={refresh} className="underline underline-offset-2">
+              Try again
+            </button>
+          </InlineNotice>
+        )}
+
+        {loading ? (
+          <div className="mt-4 space-y-3">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="h-32 animate-pulse rounded-2xl border border-white/[0.08] bg-white/[0.03]" />
+            ))}
+          </div>
+        ) : papers.length === 0 ? (
           <div className="mt-6">
             <EmptyState
               icon={<BookOpen className="h-5 w-5" />}
@@ -202,18 +213,13 @@ export function VigyaanPage() {
               <Reveal key={paper.id} delay={Math.min(index * 0.035, 0.2)}>
                 <article className="group rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 transition-colors hover:border-sci-400/25 hover:bg-white/[0.04] sm:p-5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <StatusPill tone={paper.sample ? "warning" : "info"}>{paper.type}</StatusPill>
+                    <StatusPill tone="info">{paper.type}</StatusPill>
                     <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[8.5px] uppercase tracking-[0.1em] text-slate-400">
                       {paper.mission}
                     </span>
                     <span className="text-[10px] text-slate-500">
                       {paper.venue} · {paper.year}
                     </span>
-                    {paper.sample && (
-                      <span className="ml-auto font-mono text-[8px] uppercase tracking-[0.12em] text-amber-300/80">
-                        Illustrative record
-                      </span>
-                    )}
                   </div>
                   <h3 className="mt-2.5 font-site text-[15px] font-semibold leading-snug text-white group-hover:text-sci-100 sm:text-[16px]">
                     {paper.title}
@@ -231,7 +237,7 @@ export function VigyaanPage() {
                       </a>
                     ) : (
                       <Link to="/portal/author" className="site-link-arrow text-[10.5px]">
-                        Demonstration record <ArrowRight className="h-3 w-3" />
+                        Author dashboard <ArrowRight className="h-3 w-3" />
                       </Link>
                     )}
                     <Link to="/documents" className="text-[10.5px] text-slate-500 hover:text-slate-300">
@@ -251,7 +257,7 @@ export function VigyaanPage() {
           <SectionHeading
             eyebrow="Submission workflow"
             title="A transparent path from draft to publication"
-            description="The concept workflow mirrors common editorial stages, with every step visible to the author."
+            description="The workflow mirrors common editorial stages, with every step visible to the author."
           />
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {WORKFLOW.map((step, index) => {
@@ -296,8 +302,11 @@ export function VigyaanPage() {
               <Link to="/portal/author" className="btn-primary">
                 Author workspace <ArrowRight className="h-3.5 w-3.5" />
               </Link>
-              <Link to="/login" className="btn-ghost">
-                Demo sign in
+              <Link to="/login?role=author" className="btn-ghost">
+                Sign in
+              </Link>
+              <Link to="/register?role=author" className="btn-ghost">
+                Create author account
               </Link>
             </div>
           </div>
@@ -306,23 +315,23 @@ export function VigyaanPage() {
             <div className="site-panel p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="site-eyebrow">Example submission</p>
-                  <p className="mt-1 font-site text-[15px] font-semibold text-white">VIG-2026-0084</p>
+                  <p className="site-eyebrow">Author workspace</p>
+                  <p className="mt-1 font-site text-[15px] font-semibold text-white">Create, track, publish</p>
                 </div>
                 <StatusPill tone="info" dot>
-                  In review
+                  VIGYAAN
                 </StatusPill>
               </div>
               <p className="mt-3 text-[11.5px] leading-snug text-slate-300">
-                Mineralogical mapping of a lunar highland region using archived hyperspectral data
+                Every manuscript stays connected to its mission, instrument and archived data products.
               </p>
               <div className="mt-4 space-y-2.5">
                 {[
-                  ["Submitted", "18 Oct 2026", true],
-                  ["Editorial screening", "Complete", true],
-                  ["Peer review", "2 reviewers assigned", true],
-                  ["Decision", "Expected Dec 2026", false],
-                ].map(([label, detail, done], index) => (
+                  ["Draft with structured metadata", true],
+                  ["Submit for editorial screening", true],
+                  ["Peer review and revision", true],
+                  ["Publication with a stable record", false],
+                ].map(([label, done], index) => (
                   <div key={label as string} className="flex items-center gap-2.5">
                     <span
                       className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${
@@ -334,13 +343,13 @@ export function VigyaanPage() {
                       {done ? <CheckCircle2 className="h-3 w-3" /> : <span className="font-mono text-[8px]">{index + 1}</span>}
                     </span>
                     <span className="text-[10.5px] text-slate-300">{label}</span>
-                    <span className="ml-auto text-[9.5px] text-slate-500">{detail}</span>
                   </div>
                 ))}
               </div>
-              <div className="mt-4 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-3 text-[10px] leading-relaxed text-amber-100/70">
-                <Sparkles className="mr-1 inline h-3 w-3" />
-                This is a simulated submission workflow. No manuscript is uploaded, stored or reviewed.
+              <div className="mt-4 rounded-xl border border-sci-400/15 bg-sci-500/[0.06] p-3 text-[10px] leading-relaxed text-slate-400">
+                <Sparkles className="mr-1 inline h-3 w-3 text-sci-300" />
+                Authors create and track their own submissions in the author dashboard. Editors manage review
+                stages from the administration workspace.
               </div>
             </div>
           </Reveal>
@@ -349,8 +358,8 @@ export function VigyaanPage() {
 
       <section className="border-t border-white/[0.06] bg-[#030a13]/55">
         <div className="site-container py-4 text-[10px] text-slate-500">
-          Publication records marked &ldquo;sample&rdquo; are illustrative. Official papers link to documents hosted on
-          issdc.gov.in. Mission count on the public site: {MISSIONS.length}.
+          {publications.length} publication records are indexed. Papers link to documents hosted on issdc.gov.in or the
+          publisher's site.
         </div>
       </section>
     </div>

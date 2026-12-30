@@ -19,21 +19,19 @@ DATA_DIR = PROJECT_ROOT / "data"
 load_dotenv(PROJECT_ROOT / ".env")
 load_dotenv(BACKEND_DIR / ".env", override=False)
 
-
-# OpenAI configuration.
+# Production runs the local Qwen model only. Set LOCAL_LLM_ONLY=0 explicitly
+# to allow the optional OpenAI backend during development.
+LOCAL_LLM_ONLY = os.getenv("LOCAL_LLM_ONLY", "1").strip().lower() not in {
+    "0",
+    "false",
+    "no",
+    "off",
+}
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
-OPENAI_MODEL = os.getenv(
-    "OPENAI_MODEL",
-    "gpt-4.1-mini",
-).strip()
-
-EMBEDDING_MODEL = os.getenv(
-    "EMBEDDING_MODEL",
-    "text-embedding-3-small",
-).strip()
-
+OPENAI_ENABLED = bool(OPENAI_API_KEY) and not LOCAL_LLM_ONLY
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini").strip()
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small").strip()
 EMBEDDING_DIM = int(os.getenv("EMBEDDING_DIM", "1536"))
-
 
 # Live web lookup.
 WEB_SEARCH_ENABLED = (
@@ -210,4 +208,4 @@ if AUTH_MODE == "authentik":
 
 
 # OpenAI availability.
-llm_configured = bool(OPENAI_API_KEY)
+llm_configured = OPENAI_ENABLED

@@ -25,7 +25,7 @@ import { isGatedRole, ROLE_PORTALS } from "../lib/rolePortals";
 import { signIn } from "../lib/auth";
 import { setSessionUser } from "../lib/sessionStore";
 import type { PortalRole } from "../data/portal";
-import { useDemoSession } from "../lib/useDemoSession";
+import { useSession } from "../lib/useSession";
 import { InlineNotice, StatusPill } from "../components/site/ui";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { cn } from "../lib/utils";
@@ -84,7 +84,7 @@ export function LoginPage() {
 
   const roleMenuRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-  const session = useDemoSession();
+  const session = useSession();
   const reduce = useReducedMotion();
 
   useEffect(() => {
@@ -191,7 +191,7 @@ export function LoginPage() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle className="h-8 w-8 p-0" />
-          <StatusPill tone="warning">Demo authentication</StatusPill>
+          <StatusPill tone="success">Secure sign-in</StatusPill>
         </div>
       </div>
 
@@ -219,9 +219,7 @@ export function LoginPage() {
               className="h-10 w-auto"
             />
           </div>
-
-          <p className="site-eyebrow mt-6">ISSDC portal concept</p>
-
+          <p className="site-eyebrow mt-6">ISSDC portal</p>
           <h1 className="mt-2 text-balance font-site text-[34px] font-semibold leading-[1.06] tracking-[-0.03em] text-white sm:text-[44px]">
             One account for
             <span className="block text-sci-300">
@@ -266,8 +264,8 @@ export function LoginPage() {
               </p>
 
               <p className="mt-0.5 text-[9.5px] leading-relaxed text-slate-500">
-                Mission imagery and institutional identity reference the
-                official ISSDC website. All dashboard data is illustrative.
+                Mission imagery and institutional identity reference the official ISSDC website. Portal records are stored in the
+                ISSDC database.
               </p>
             </div>
           </div>
@@ -512,7 +510,6 @@ export function LoginPage() {
                 Continue with ISSDC SSO
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
-
               <p className="mt-2 text-center text-[9.5px] leading-relaxed text-slate-500">
                 Sign in using your authorized institutional account.
                 Your workspace access is determined by your assigned role.
@@ -530,10 +527,10 @@ export function LoginPage() {
               </button>
 
               <Link
-                to="/register"
+                to={`/register?role=${role}`}
                 className="inline-flex items-center gap-1 font-semibold text-sci-300 hover:text-white"
               >
-                Create a demo account
+                Create an account
                 <ArrowRight className="h-3 w-3" />
               </Link>
             </div>

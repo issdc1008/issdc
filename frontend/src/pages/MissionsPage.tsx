@@ -1,8 +1,9 @@
 import { ArrowRight, ArrowUpRight, Database, Filter, Orbit, Search, Telescope, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { MISSION_CATEGORIES, MISSIONS, type MissionCategory } from "../data/site";
-import { EmptyState, PageHero, Reveal, SegmentedTabs, StatusPill } from "../components/site/ui";
+import { MISSION_CATEGORIES, type MissionCategory } from "../data/site";
+import { useSiteContent } from "../lib/content";
+import { EmptyState, InlineNotice, PageHero, Reveal, SegmentedTabs, StatusPill } from "../components/site/ui";
 import { cn } from "../lib/utils";
 
 const CATEGORY_BLURB: Record<MissionCategory, string> = {
@@ -26,10 +27,11 @@ const CATEGORY_ICON = {
 export function MissionsPage() {
   const [category, setCategory] = useState<"All" | MissionCategory>("All");
   const [query, setQuery] = useState("");
+  const { missions: allMissions, loading, error, refresh } = useSiteContent();
 
   const missions = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return MISSIONS.filter((mission) => {
+    return allMissions.filter((mission) => {
       const matchesCategory = category === "All" || mission.category === category;
       const matchesQuery =
         !q ||
@@ -39,7 +41,7 @@ export function MissionsPage() {
         mission.payloads.some((payload) => payload.toLowerCase().includes(q));
       return matchesCategory && matchesQuery;
     });
-  }, [category, query]);
+  }, [allMissions, category, query]);
 
   return (
     <div>
@@ -62,8 +64,8 @@ export function MissionsPage() {
         aside={
           <div className="grid grid-cols-3 gap-2">
             {[
-              { value: String(MISSIONS.length), label: "Missions" },
-              { value: String(MISSIONS.filter((m) => m.status === "Data available").length), label: "Data available" },
+              { value: String(allMissions.length), label: "Missions" },
+              { value: String(allMissions.filter((m) => m.status === "Data available").length), label: "Data available" },
               { value: String(MISSION_CATEGORIES.length - 1), label: "Categories" },
             ].map((stat) => (
               <div key={stat.label} className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 text-center">
@@ -101,15 +103,30 @@ export function MissionsPage() {
           </div>
         </div>
 
+        {error && (
+          <InlineNotice tone="warning" className="mt-4">
+            {error}{" "}
+            <button type="button" onClick={refresh} className="underline underline-offset-2">
+              Try again
+            </button>
+          </InlineNotice>
+        )}
+
         <div className="mt-4 flex items-center justify-between gap-3 text-[11px] text-slate-500">
           <p className="flex items-center gap-1.5">
             <Filter className="h-3.5 w-3.5" />
-            Showing <span className="font-semibold text-slate-300">{missions.length}</span> of {MISSIONS.length} missions
+            Showing <span className="font-semibold text-slate-300">{missions.length}</span> of {allMissions.length} missions
           </p>
           <p className="hidden sm:block">Mission facts follow official ISSDC/ISRO information.</p>
         </div>
 
-        {missions.length === 0 ? (
+        {loading ? (
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div key={index} className="h-[360px] animate-pulse rounded-2xl border border-white/[0.08] bg-white/[0.03]" />
+            ))}
+          </div>
+        ) : missions.length === 0 ? (
           <div className="mt-6">
             <EmptyState
               icon={<Search className="h-5 w-5" />}

@@ -216,6 +216,9 @@ const STATUS_TONE: Record<string, Tone> = {
   "Revision requested": "warning",
   "Awaiting data": "warning",
   Shortlisted: "teal",
+  Rejected: "danger",
+  Archived: "neutral",
+  Completed: "success",
 };
 
 export function statusTone(status: string): Tone {

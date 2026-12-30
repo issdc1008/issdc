@@ -14,7 +14,8 @@ import {
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { CONTACT, MISSIONS, OFFICIAL, PILLARS } from "../data/site";
+import { CONTACT, OFFICIAL, PILLARS } from "../data/site";
+import { useSiteContent } from "../lib/content";
 import { InlineNotice, PageHero, Reveal, SectionHeading, StatusPill } from "../components/site/ui";
 
 const CAPABILITIES = [
@@ -68,6 +69,7 @@ const MILESTONES = [
 ];
 
 export function AboutPage() {
+  const { missions } = useSiteContent();
   return (
     <div>
       <PageHero
@@ -108,7 +110,7 @@ export function AboutPage() {
               {[
                 { label: "Location", value: "Byalalu, Bengaluru" },
                 { label: "Parent body", value: "ISTRAC / ISRO" },
-                { label: "Missions listed", value: String(MISSIONS.length) },
+                { label: "Missions listed", value: String(missions.length) },
                 { label: "Archive lifecycle", value: "4 stages" },
               ].map((item) => (
                 <div key={item.label} className="bg-navy-900 p-4">

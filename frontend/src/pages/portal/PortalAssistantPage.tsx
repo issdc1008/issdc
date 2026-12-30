@@ -12,7 +12,7 @@ import {
   Telescope,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { DemoBanner, Panel, PortalPageHeader } from "../../components/portal/PortalUI";
+import { Panel, PortalPageHeader } from "../../components/portal/PortalUI";
 import { InlineNotice, StatusPill } from "../../components/site/ui";
 import { askAssistant } from "../../lib/utils";
 
@@ -63,11 +63,6 @@ export function PortalAssistantPage() {
           </div>
         }
       />
-
-      <DemoBanner>
-        The assistant uses its own indexed knowledge base. It does not authenticate users, access this demo's mock
-        records, submit forms or retrieve data files.
-      </DemoBanner>
 
       <div className="grid gap-4 xl:grid-cols-[1fr_0.8fr]">
         <Panel title="Suggested questions" description="Click a question to open the chat with it pre-filled">
@@ -139,7 +134,7 @@ export function PortalAssistantPage() {
               {[
                 "Answers can be incomplete or wrong — verify official details.",
                 "It cannot approve access, applications or submissions.",
-                "It does not see your demo session or mock records.",
+                "It does not see your portal account, applications or submissions.",
                 "Use the official contact page for binding requests.",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2">

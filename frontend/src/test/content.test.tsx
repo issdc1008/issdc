@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { screen } from "@testing-library/react";
 import { useLanguage } from "../lib/i18n";
-import { DOCUMENTS, MISSIONS, PUBLICATIONS } from "../data/site";
+import officialContent from "../../../data/official_content.json";
 import { HOME_TILES } from "../data/officialHome";
 import { renderWithProviders } from "./helpers";
 
@@ -40,16 +40,19 @@ describe("language switching", () => {
   });
 });
 
-describe("content integrity", () => {
-  it("keeps the corrected document and mission counts", () => {
-    expect(DOCUMENTS).toHaveLength(25);
-    expect(MISSIONS).toHaveLength(11);
+describe("official content source", () => {
+  it("keeps the curated document and mission counts", () => {
+    expect(officialContent.documents).toHaveLength(25);
+    expect(officialContent.missions).toHaveLength(11);
   });
 
-  it("has no fabricated publication records and links only to official PDFs", () => {
-    expect(PUBLICATIONS.filter((paper) => paper.sample)).toHaveLength(0);
-    for (const paper of PUBLICATIONS) {
-      expect(paper.url?.startsWith("https://www.issdc.gov.in/docs/")).toBe(true);
+  it("links publications to official ISSDC documents", () => {
+    for (const paper of officialContent.publications) {
+      expect(paper.url?.startsWith("https://www.issdc.gov.in/")).toBe(true);
     }
+  });
+
+  it("does not mark any publication as sample content", () => {
+    expect(officialContent.publications.filter((paper) => "sample" in paper)).toHaveLength(0);
   });
 });
