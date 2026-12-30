@@ -431,7 +431,17 @@ async def authentik_callback(request: Request):
             or not isinstance(groups, list)
             or not all(isinstance(group, str) for group in groups)
         ):
-            print("[authentik] Callback failed: required claims invalid")
+            print(
+                "[authentik] Claim validation:",
+                {
+                    "subject_ok": isinstance(subject, str) and bool(subject.strip()),
+                    "email_ok": isinstance(email, str) and bool(EMAIL_RE.match(email.strip())) if isinstance(email, str) else False,
+                    "name_ok": isinstance(name, str) and bool(name.strip()),
+                    "email_verified_true": email_verified is True,
+                    "groups_is_list": isinstance(groups, list),
+                    "groups_items_are_strings": isinstance(groups, list) and all(isinstance(group, str) for group in groups),
+                },
+            )
             return _login_redirect("sso_failed")
 
         callback_stage = "role_assignment"
