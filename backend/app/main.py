@@ -399,13 +399,17 @@ async def authentik_callback(request: Request):
     if client is None:
         return _login_redirect("sso_failed")
 
+    callback_stage = "token_exchange"
+
     try:
         # Authlib validates the OAuth state and OIDC ID token.
         token_data = await client.authorize_access_token(request)
 
+        callback_stage = "userinfo"
         userinfo = token_data.get("userinfo")
 
         if not userinfo:
+            print("[authentik] Callback failed: userinfo missing")
             return _login_redirect("sso_failed")
 
         subject = userinfo.get("sub")
@@ -415,6 +419,7 @@ async def authentik_callback(request: Request):
         groups = userinfo.get("groups", [])
 
         # Do not accept unverified email addresses or missing identities.
+        callback_stage = "claim_validation"
         if (
             not isinstance(subject, str)
             or not subject.strip()
@@ -426,8 +431,10 @@ async def authentik_callback(request: Request):
             or not isinstance(groups, list)
             or not all(isinstance(group, str) for group in groups)
         ):
+            print("[authentik] Callback failed: required claims invalid")
             return _login_redirect("sso_failed")
 
+        callback_stage = "role_assignment"
         # The backend assigns the ISSDC role from approved Authentik groups.
         user = await run_in_threadpool(
             auth.authenticate_authentik_user,
@@ -441,6 +448,7 @@ async def authentik_callback(request: Request):
         if not user:
             return _login_redirect("role_not_assigned")
 
+        callback_stage = "session_creation"
         # Create the normal ISSDC session used by the existing frontend.
         session_token, csrf = await run_in_threadpool(
             auth.create_session,
@@ -464,8 +472,12 @@ async def authentik_callback(request: Request):
 
         return response
 
-    except Exception:
-        # Do not expose provider responses, tokens, or secrets to the browser.
+    except Exception as exc:
+        # Log only the stage and exception class, never credentials or tokens.
+        print(
+            f"[authentik] Callback exception at "
+            f"{callback_stage}: {type(exc).__name__}"
+        )
         return _login_redirect("sso_failed")
 
 
